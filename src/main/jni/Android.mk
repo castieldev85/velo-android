@@ -35,3 +35,33 @@ LOCAL_SRC_FILES  := org_signal_argon2_Argon2Native.c \
                     $(ARGON2_SRC)/thread.c
 
 include $(BUILD_SHARED_LIBRARY)
+
+# Velo: language recognition for the offline translation — fastText 0.9.2 (MIT, fasttext/) and
+# a small JNI bridge. The model (lid.176.ftz) is in the assets.
+include $(CLEAR_VARS)
+
+FASTTEXT_SRC := fasttext
+
+LOCAL_MODULE     := velolangid
+LOCAL_C_INCLUDES := $(LOCAL_PATH)
+LOCAL_CPPFLAGS   += -std=c++17 -O2
+ifeq ($(APP_OPTIM),release)
+LOCAL_LDLIBS     += -Wl,--build-id=none
+endif
+
+LOCAL_SRC_FILES  := velo_langid.cpp \
+                    $(FASTTEXT_SRC)/args.cc \
+                    $(FASTTEXT_SRC)/autotune.cc \
+                    $(FASTTEXT_SRC)/densematrix.cc \
+                    $(FASTTEXT_SRC)/dictionary.cc \
+                    $(FASTTEXT_SRC)/fasttext.cc \
+                    $(FASTTEXT_SRC)/loss.cc \
+                    $(FASTTEXT_SRC)/matrix.cc \
+                    $(FASTTEXT_SRC)/meter.cc \
+                    $(FASTTEXT_SRC)/model.cc \
+                    $(FASTTEXT_SRC)/productquantizer.cc \
+                    $(FASTTEXT_SRC)/quantmatrix.cc \
+                    $(FASTTEXT_SRC)/utils.cc \
+                    $(FASTTEXT_SRC)/vector.cc
+
+include $(BUILD_SHARED_LIBRARY)

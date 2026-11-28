@@ -150,7 +150,7 @@
     <string name="velo_server_name">Serveur</string>
     <string name="velo_whats_new_title">Nouveautés de Velo %s</string>
     <string name="velo_whats_new_ok">Compris</string>
-    <string name="velo_whats_new_text">Velo 0.56 : un accueil pour les nouveaux.\n\n• Les nouveaux venus sur Velo trouvent maintenant au premier lancement trois courtes fiches : ce qui rend Velo différent (pas de numéro, Tor, pas de publicité, open source), comment commencer une discussion, stories et profils.\n• Depuis la 0.54 : « Tous les comptes » sur la page Profil affiche les discussions de tous les profils ensemble, et créer un compte ne demande qu’un toucher.</string>
+    <string name="velo_whats_new_text">Velo 0.57 : la traduction dans votre langue.\n\n• « Traduire » (appui long sur un message) reconnaît maintenant tout seul la langue du message et le traduit dans la langue de votre téléphone, entièrement sur le téléphone. Pour l’instant italien et anglais ; d’autres langues arrivent.\n• Depuis la 0.56 : la première fiche d’accueil dit ce qui rend Velo différent.</string>
     <string name="velo_invite_title">Invitation</string>
     <string name="velo_invite_have">J\'ai une invitation</string>
     <string name="velo_invite_invalid_title">Ce n\'est pas une invitation Velo</string>

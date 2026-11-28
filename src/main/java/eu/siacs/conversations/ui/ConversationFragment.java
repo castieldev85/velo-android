@@ -3898,9 +3898,9 @@ public class ConversationFragment extends XmppFragment
         }
     }
 
-    // Velo: traduzione offline di un messaggio. Scarica il modello dal server al primo uso
-    // (en->it), poi traduce in locale e mostra il risultato in un riquadro. Niente Google, niente
-    // testo che esce dal telefono.
+    // Velo: traduzione offline di un messaggio. Riconosce la lingua, scarica i modelli dal server
+    // al primo uso e traduce in locale nella lingua di chi legge (VeloTranslator, dalla 0.57).
+    // Niente Google, niente testo che esce dal telefono.
     private void veloTranslate(final Message message) {
         if (message == null) {
             return;
@@ -3923,34 +3923,44 @@ public class ConversationFragment extends XmppFragment
                 .setMessage(R.string.velo_translate_working)
                 .setCancelable(true)
                 .show();
+        // Velo 0.57: into the reader's language (the language Velo is shown in), from whatever
+        // language the message is in
+        final String reader =
+                androidx.core.os.ConfigurationCompat.getLocales(
+                                activity.getResources().getConfiguration())
+                        .get(0)
+                        .getLanguage();
+        final android.content.Context context = activity.getApplicationContext();
         new Thread(() -> {
-            String out;
-            boolean ok = false;
-            try {
-                final java.io.File config = eu.siacs.conversations.velo.VeloModelManager.ensureModel(
-                        activity, account, "enit", percent -> activity.runOnUiThread(() -> {
-                            if (progress.isShowing()) {
-                                progress.setMessage(getString(R.string.velo_translate_downloading, percent));
-                            }
-                        }));
-                activity.runOnUiThread(() -> {
-                    if (progress.isShowing()) {
-                        progress.setMessage(getString(R.string.velo_translate_working));
-                    }
-                });
-                final String tr = eu.siacs.conversations.velo.VeloTranslate.nativeTranslateOnce(
-                        config.getAbsolutePath(), src);
-                if (tr == null || tr.startsWith("[ERR]")) {
-                    out = getString(R.string.velo_translate_failed, tr == null ? "?" : tr);
-                } else {
-                    out = tr;
-                    ok = true;
-                }
-            } catch (final Throwable t) {
-                out = getString(R.string.velo_translate_failed, String.valueOf(t.getMessage()));
-            }
-            final String body = out;
-            final boolean success = ok;
+            final eu.siacs.conversations.velo.VeloTranslator.Result result =
+                    eu.siacs.conversations.velo.VeloTranslator.translate(
+                            context,
+                            account,
+                            src,
+                            reader,
+                            new eu.siacs.conversations.velo.VeloTranslator.Listener() {
+                                @Override
+                                public void onDownloading(final int percent) {
+                                    activity.runOnUiThread(() -> {
+                                        if (progress.isShowing()) {
+                                            progress.setMessage(context.getString(
+                                                    R.string.velo_translate_downloading, percent));
+                                        }
+                                    });
+                                }
+
+                                @Override
+                                public void onTranslating() {
+                                    activity.runOnUiThread(() -> {
+                                        if (progress.isShowing()) {
+                                            progress.setMessage(context.getString(
+                                                    R.string.velo_translate_working));
+                                        }
+                                    });
+                                }
+                            });
+            final String body = result.text;
+            final boolean success = result.ok;
             activity.runOnUiThread(() -> {
                 if (progress.isShowing()) {
                     progress.dismiss();

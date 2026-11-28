@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Velo 0.57: offline translation into the reader's language (VeloTranslator) -->
+<resources>
+    <string name="velo_translate">Traduire</string>
+    <string name="velo_translate_title">Traduction</string>
+    <string name="velo_translate_downloading">Téléchargement du modèle de langue… %d%%</string>
+    <string name="velo_translate_working">Traduction…</string>
+    <string name="velo_translate_original">— original —</string>
+    <string name="velo_translate_failed">Impossible de traduire : %s</string>
+    <string name="velo_translate_unavailable">La traduction n\'est pas disponible sur cet appareil.</string>
+    <string name="velo_translate_hide">Masquer la traduction</string>
+    <string name="velo_translate_unknown_language">Velo ne reconnaît pas la langue de ce message.</string>
+    <string name="velo_translate_same_language">Ce message est déjà dans votre langue.</string>
+    <string name="velo_translate_not_available">Velo ne sait pas encore traduire de la langue %1$s vers la langue %2$s.</string>
+</resources>

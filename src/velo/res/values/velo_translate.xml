@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Velo 0.57: offline translation into the reader's language (VeloTranslator) -->
+<resources>
+    <string name="velo_translate_unknown_language">Velo couldn\'t recognize the language of this message.</string>
+    <string name="velo_translate_same_language">This message is already in your language.</string>
+    <string name="velo_translate_not_available">Velo can\'t translate from %1$s to %2$s yet.</string>
+</resources>

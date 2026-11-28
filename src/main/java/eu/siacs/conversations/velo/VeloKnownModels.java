@@ -68,6 +68,18 @@ final class VeloKnownModels {
                             "8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93",
                             "0700d6d70b30490e68ff9deca0b45b80310745b491855bde3a13e1692d0cbce1"));
 
+    /**
+     * Velo 0.57: the translation directions whose files are listed above ("enit" = English to
+     * Italian). The server's velo-models.json has one entry for each.
+     */
+    private static final Set<String> TRANSLATION_DIRS =
+            new HashSet<>(Arrays.asList("enit", "iten"));
+
+    /** The translation directions Velo can download. */
+    static Set<String> translationDirs() {
+        return java.util.Collections.unmodifiableSet(TRANSLATION_DIRS);
+    }
+
     private VeloKnownModels() {}
 
     static boolean isTranslationFile(final String local, final String sha256) {
