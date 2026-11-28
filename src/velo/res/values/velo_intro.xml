@@ -5,7 +5,7 @@
     <string name="velo_intro_skip">Skip</string>
     <string name="velo_intro_start">Start</string>
     <string name="velo_intro_1_title">Welcome to Velo</string>
-    <string name="velo_intro_1_text">No phone number and no email: people find you only by your username, and Velo always connects through Tor.</string>
+    <string name="velo_intro_1_text">No phone number and no email, just a username. Velo always connects through Tor, so your IP address and location stay hidden. No ads, no tracking, and the code is open source.</string>
     <string name="velo_intro_2_title">Start a chat</string>
     <string name="velo_intro_2_text">Open Contacts to add someone by their username, or send them an invite. Team Velo may already be in your contacts: write there for questions or problems, the developer answers.</string>
     <string name="velo_intro_3_title">Stories and profiles</string>
