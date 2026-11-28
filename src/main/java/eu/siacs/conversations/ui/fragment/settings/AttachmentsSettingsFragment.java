@@ -72,6 +72,23 @@ public class AttachmentsSettingsFragment extends XmppPreferenceFragment {
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         setPreferencesFromResource(R.xml.preferences_attachments, rootKey);
 
+        // Velo 0.58: downloaded translation models, to see and delete
+        final var translationModels = findPreference("velo_translation_models");
+        if (translationModels != null) {
+            translationModels.setVisible(eu.siacs.conversations.velo.VeloTranslate.isAvailable());
+            translationModels.setSummary(
+                    eu.siacs.conversations.velo.VeloTranslationModels.summary(requireContext()));
+            translationModels.setOnPreferenceClickListener(
+                    preference -> {
+                        eu.siacs.conversations.velo.VeloTranslationModels.show(
+                                requireActivity(),
+                                () -> preference.setSummary(
+                                        eu.siacs.conversations.velo.VeloTranslationModels.summary(
+                                                requireContext())));
+                        return true;
+                    });
+        }
+
         /*
         final var p = PreferenceManager.getDefaultSharedPreferences(requireActivity());
         final var stickerDir = findPreference("sticker_directory");

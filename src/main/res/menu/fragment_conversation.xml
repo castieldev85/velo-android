@@ -153,6 +153,13 @@
         android:title="@string/search_messages"
         android:visible="@bool/show_individual_search_options"
         app:showAsAction="never" />
+    <!-- Velo 0.58: translate the received messages of this chat by themselves -->
+    <item
+        android:id="@+id/action_velo_auto_translate"
+        android:checkable="true"
+        android:orderInCategory="49"
+        android:title="@string/velo_auto_translate"
+        app:showAsAction="never" />
     <item
         android:id="@+id/action_archive"
         android:orderInCategory="60"

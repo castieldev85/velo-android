@@ -2233,6 +2233,12 @@ public class ConversationFragment extends XmppFragment
                 menuTogglePinned.setTitle(R.string.add_to_favorites);
             }
             deleteCustomBg.setVisible(ChatBackgroundHelper.getBgFile(activity, conversation.getUuid()).exists());
+            final MenuItem autoTranslate = menu.findItem(R.id.action_velo_auto_translate);
+            autoTranslate.setVisible(eu.siacs.conversations.velo.VeloTranslate.isAvailable()
+                    && !conversation.withSelf());
+            autoTranslate.setChecked(eu.siacs.conversations.velo.VeloAutoTranslate.isOn(conversation));
+        } else {
+            menu.findItem(R.id.action_velo_auto_translate).setVisible(false);
         }
         Fragment secondaryFragment = activity.getFragmentManager().findFragmentById(R.id.secondary_fragment);
         if (secondaryFragment instanceof ConversationFragment) {
@@ -4361,6 +4367,20 @@ public class ConversationFragment extends XmppFragment
             triggerGroupCall(true);
         } else if (id == R.id.action_ongoing_call) {
             returnToOngoingCall();
+        } else if (id == R.id.action_velo_auto_translate) {
+            // Velo 0.58: translate this chat's received messages by themselves
+            final boolean on = !eu.siacs.conversations.velo.VeloAutoTranslate.isOn(conversation);
+            conversation.setAttribute(eu.siacs.conversations.velo.VeloAutoTranslate.ATTRIBUTE, on);
+            activity.xmppConnectionService.updateConversation(conversation);
+            Toast.makeText(
+                            activity,
+                            on ? R.string.velo_auto_translate_on : R.string.velo_auto_translate_off,
+                            Toast.LENGTH_LONG)
+                    .show();
+            activity.invalidateOptionsMenu();
+            if (messageListAdapter != null) {
+                messageListAdapter.notifyDataSetChanged();
+            }
         } else if (id == R.id.action_toggle_pinned) {
             togglePinned();
         } else if (id == R.id.action_add_shortcut) {

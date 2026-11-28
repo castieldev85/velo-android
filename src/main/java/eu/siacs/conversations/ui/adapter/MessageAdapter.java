@@ -1186,6 +1186,16 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageI
         final String uuid = message.getUuid();
         final String translated = uuid == null ? null : veloTranslations.get(uuid);
         if (translated == null) {
+            // Velo 0.58: chats with "Translate automatically" translate received messages as
+            // they show up (once each)
+            eu.siacs.conversations.velo.VeloAutoTranslate.request(
+                    activity,
+                    message,
+                    androidx.core.os.ConfigurationCompat.getLocales(
+                                    activity.getResources().getConfiguration())
+                            .get(0)
+                            .getLanguage(),
+                    this::veloShowTranslation);
             tv.setVisibility(GONE);
             hide.setVisibility(GONE);
             hide.setOnClickListener(null);

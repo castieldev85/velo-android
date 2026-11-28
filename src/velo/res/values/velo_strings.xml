@@ -230,7 +230,7 @@
     <!-- Velo 0.38: window with the news after an update (rewrite velo_whats_new_text for every release) -->
     <string name="velo_whats_new_title">What\'s new in Velo %s</string>
     <string name="velo_whats_new_ok">Got it</string>
-    <string name="velo_whats_new_text">Velo 0.57: translation into your language.\n\n• “Translate” (long-press a message) now recognizes the language of the message by itself and translates it into the language of your phone, all on the phone. For now Italian and English; more languages are coming.\n• From 0.56: the first welcome card says what makes Velo different.</string>
+    <string name="velo_whats_new_text">Velo 0.58: translation in 11 languages.\n\n• “Translate” now works between English, Italian, Spanish, French, German, Portuguese, Dutch, Polish, Turkish, Russian and Ukrainian, always on the phone.\n• New in each chat’s menu: “Translate automatically” translates the messages you receive.\n• Settings → Data and media → “Translation languages” shows the downloaded languages and frees space.</string>
     <!-- Velo 0.41: remote wipe from Manage users -->
     <string name="velo_admin_action_remove_wipe">Remove and wipe their phone</string>
     <string name="velo_admin_action_wipe_phone">Wipe their phone only</string>

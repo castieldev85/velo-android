@@ -45,9 +45,21 @@ public class VeloTranslateRouteTest {
     }
 
     @Test
-    public void knownDirectionsMatchTheModels() {
-        Assert.assertTrue(VeloKnownModels.translationDirs().contains("enit"));
-        Assert.assertTrue(VeloKnownModels.translationDirs().contains("iten"));
+    public void knownDirectionsCoverEveryLanguageBothWays() {
+        final Set<String> dirs = VeloKnownModels.translationDirs();
+        for (final String l : new String[] {"it", "es", "fr", "de", "pt", "nl", "pl", "tr", "ru", "uk"}) {
+            Assert.assertTrue("en" + l, dirs.contains("en" + l));
+            Assert.assertTrue(l + "en", dirs.contains(l + "en"));
+        }
+        Assert.assertEquals(20, dirs.size());
+        // Spanish to Italian goes through English
+        Assert.assertEquals(Arrays.asList("esen", "enit"), VeloTranslateRoute.route("es", "it", dirs));
+    }
+
+    @Test
+    public void languageNamesAreInTheReadersLanguage() {
+        Assert.assertEquals("Inglese → italiano", VeloTranslationModels.label("enit", "it"));
+        Assert.assertEquals("Spanish → English", VeloTranslationModels.label("esen", "en"));
     }
 
     @Test

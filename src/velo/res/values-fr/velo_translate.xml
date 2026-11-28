@@ -12,4 +12,18 @@
     <string name="velo_translate_unknown_language">Velo ne reconnaît pas la langue de ce message.</string>
     <string name="velo_translate_same_language">Ce message est déjà dans votre langue.</string>
     <string name="velo_translate_not_available">Velo ne sait pas encore traduire de la langue %1$s vers la langue %2$s.</string>
+
+    <!-- Velo 0.58: automatic translation per chat, downloaded languages in Settings -->
+    <string name="velo_auto_translate">Traduire automatiquement</string>
+    <string name="velo_auto_translate_on">Les messages reçus dans cette discussion seront traduits dans votre langue, sur le téléphone.</string>
+    <string name="velo_auto_translate_off">Traduction automatique désactivée pour cette discussion.</string>
+    <string name="velo_translation_models">Langues de traduction</string>
+    <string name="velo_translation_models_none">Aucune langue de traduction téléchargée. Velo en télécharge une la première fois que vous traduisez un message.</string>
+    <string name="velo_translation_models_delete">Supprimer</string>
+    <string name="velo_translation_models_deleted">Supprimées. Velo les télécharge à nouveau si besoin.</string>
+    <plurals name="velo_translation_models_summary">
+        <item quantity="one">%d langue téléchargée</item>
+        <item quantity="many">%d langues téléchargées</item>
+        <item quantity="other">%d langues téléchargées</item>
+    </plurals>
 </resources>

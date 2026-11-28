@@ -35,6 +35,11 @@
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/pref_category_receiving">
+        <!-- Velo 0.58: downloaded translation models, to see and delete -->
+        <Preference
+            android:icon="@drawable/ic_translate_24"
+            android:key="velo_translation_models"
+            android:title="@string/velo_translation_models" />
         <ListPreference
             android:defaultValue="@integer/auto_accept_filesize"
             android:icon="@drawable/ic_download_24dp"
