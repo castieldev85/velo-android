@@ -84,11 +84,29 @@ public final class VeloSignup {
 
     /** "Create an account" on the welcome page of the store version. */
     public static void start(final Activity activity) {
+        // Velo 0.59: a spinner, and after 10 s a word on Tor (a tester thought it had frozen)
+        final float density = activity.getResources().getDisplayMetrics().density;
+        final android.widget.LinearLayout waiting = new android.widget.LinearLayout(activity);
+        waiting.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        final int pad = Math.round(24 * density);
+        waiting.setPadding(pad, pad, pad, Math.round(12 * density));
+        waiting.addView(new android.widget.ProgressBar(activity),
+                new android.widget.LinearLayout.LayoutParams(Math.round(40 * density), Math.round(40 * density)));
+        final android.widget.TextView words = new android.widget.TextView(activity);
+        words.setText(R.string.velo_signup_working);
+        words.setTextSize(16);
+        final android.widget.LinearLayout.LayoutParams wordsParams =
+                new android.widget.LinearLayout.LayoutParams(0, -2, 1f);
+        wordsParams.setMarginStart(Math.round(20 * density));
+        waiting.addView(words, wordsParams);
         final androidx.appcompat.app.AlertDialog wait =
                 new MaterialAlertDialogBuilder(activity)
-                        .setMessage(R.string.velo_signup_working)
+                        .setView(waiting)
                         .setCancelable(false)
                         .show();
+        final android.os.Handler later = new android.os.Handler(android.os.Looper.getMainLooper());
+        later.postDelayed(() -> words.setText(R.string.velo_signup_slow), 10_000);
+        wait.setOnDismissListener(d -> later.removeCallbacksAndMessages(null));
         final Context app = activity.getApplicationContext();
         new Thread(
                         () -> {

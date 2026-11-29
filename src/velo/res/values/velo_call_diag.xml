@@ -43,4 +43,9 @@
     <string name="velo_dict_close">Close</string>
     <string name="velo_dict_retry">Try again</string>
     <string name="velo_dict_failed">Dictation failed</string>
+    <!-- Velo 0.59: connections repaired by themselves, copied as text -->
+    <string name="velo_diag_stuck">Connections repaired</string>
+    <string name="velo_diag_no_stuck">None so far</string>
+    <string name="velo_diag_copy">Copy diagnostics</string>
+    <string name="velo_diag_copied">Diagnostics copied: paste them in a message</string>
 </resources>

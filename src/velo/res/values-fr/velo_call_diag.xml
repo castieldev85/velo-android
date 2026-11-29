@@ -43,4 +43,10 @@
     <string name="velo_dict_close">Fermer</string>
     <string name="velo_dict_retry">Réessayer</string>
     <string name="velo_dict_failed">La dictée a échoué</string>
+    <!-- Velo 0.59 -->
+    <string name="velo_diagnostics_title">Diagnostic de connexion</string>
+    <string name="velo_diag_stuck">Connexions réparées</string>
+    <string name="velo_diag_no_stuck">Aucune pour l’instant</string>
+    <string name="velo_diag_copy">Copier le diagnostic</string>
+    <string name="velo_diag_copied">Diagnostic copié : collez-le dans un message</string>
 </resources>

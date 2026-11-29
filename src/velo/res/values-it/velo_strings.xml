@@ -242,7 +242,7 @@
     <!-- Velo 0.38: window with the news after an update (rewrite velo_whats_new_text for every release) -->
     <string name="velo_whats_new_title">Novità di Velo %s</string>
     <string name="velo_whats_new_ok">Ho capito</string>
-    <string name="velo_whats_new_text">Velo 0.58: la traduzione in 11 lingue.\n\n• “Traduci” ora funziona tra inglese, italiano, spagnolo, francese, tedesco, portoghese, olandese, polacco, turco, russo e ucraino, sempre sul telefono.\n• Nuovo nel menu di ogni chat: “Traduci automaticamente” traduce i messaggi che ricevi.\n• Impostazioni → Dati e media → “Lingue di traduzione” mostra le lingue scaricate e libera spazio.</string>
+    <string name="velo_whats_new_text">Velo 0.59: un collegamento più stabile.\n\n• Se Velo resta su “in collegamento” per un minuto con Tor pronto, ora rifà il collegamento da sola: non serve più chiudere l’app a forza.\n• Impostazioni → Diagnostica connessione → “Copia la diagnostica” copia lo stato del collegamento come testo, da incollare in un messaggio quando qualcosa non va.\n• Creando un account ora si vede che Velo sta lavorando, e che il primo collegamento tramite Tor può richiedere fino a un minuto.</string>
     <!-- Velo 0.41: remote wipe from Manage users -->
     <string name="velo_admin_action_remove_wipe">Togli e cancella dal telefono</string>
     <string name="velo_admin_action_wipe_phone">Cancella solo il telefono</string>

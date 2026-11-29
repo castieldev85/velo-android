@@ -43,4 +43,9 @@
     <string name="velo_dict_close">Chiudi</string>
     <string name="velo_dict_retry">Riprova</string>
     <string name="velo_dict_failed">Dettatura non riuscita</string>
+    <!-- Velo 0.59: collegamenti riparati da soli, copiati come testo -->
+    <string name="velo_diag_stuck">Collegamenti riparati</string>
+    <string name="velo_diag_no_stuck">Nessuno finora</string>
+    <string name="velo_diag_copy">Copia la diagnostica</string>
+    <string name="velo_diag_copied">Diagnostica copiata: incollala in un messaggio</string>
 </resources>

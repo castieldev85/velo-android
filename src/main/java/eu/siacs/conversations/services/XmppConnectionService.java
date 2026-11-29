@@ -2436,10 +2436,16 @@ public class XmppConnectionService extends Service {
         if (!hasInternetConnection()) {
             account.setStatus(Account.State.NO_INTERNET);
             statusListener.onStatusChanged(account);
+            eu.siacs.conversations.velo.VeloStuckGuard.forget(account);
         } else {
             if (account.getStatus() == Account.State.NO_INTERNET) {
                 account.setStatus(Account.State.OFFLINE);
                 statusListener.onStatusChanged(account);
+            }
+            // Velo 0.59: stuck connecting for a minute with Tor ready: start over, as a force stop did
+            if (eu.siacs.conversations.velo.VeloStuckGuard.check(this, account)) {
+                reconnectAccount(account, true, interactive);
+                return false;
             }
             if (account.getStatus() == Account.State.ONLINE) {
                 synchronized (mLowPingTimeoutMode) {

@@ -150,7 +150,7 @@
     <string name="velo_server_name">Serveur</string>
     <string name="velo_whats_new_title">Nouveautés de Velo %s</string>
     <string name="velo_whats_new_ok">Compris</string>
-    <string name="velo_whats_new_text">Velo 0.58 : la traduction en 11 langues.\n\n• « Traduire » fonctionne maintenant entre l’anglais, l’italien, l’espagnol, le français, l’allemand, le portugais, le néerlandais, le polonais, le turc, le russe et l’ukrainien, toujours sur le téléphone.\n• Nouveau dans le menu de chaque discussion : « Traduire automatiquement » traduit les messages que vous recevez.\n• Paramètres → Données et médias → « Langues de traduction » montre les langues téléchargées et libère de l’espace.</string>
+    <string name="velo_whats_new_text">Velo 0.59 : une connexion plus stable.\n\n• Si Velo reste sur « connexion » pendant une minute alors que Tor est prêt, elle relance maintenant la connexion toute seule : plus besoin de forcer l’arrêt de l’app.\n• Paramètres → Diagnostic de connexion → « Copier le diagnostic » copie l’état de la connexion en texte, à coller dans un message quand quelque chose ne va pas.\n• En créant un compte, on voit maintenant que Velo travaille, et que la première connexion via Tor peut prendre jusqu’à une minute.</string>
     <string name="velo_invite_title">Invitation</string>
     <string name="velo_invite_have">J\'ai une invitation</string>
     <string name="velo_invite_invalid_title">Ce n\'est pas une invitation Velo</string>

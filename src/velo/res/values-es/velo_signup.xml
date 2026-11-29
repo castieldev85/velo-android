@@ -21,4 +21,5 @@
     <string name="velo_signup_note">Solo nombre de usuario y contraseña. Sin correo, sin número de teléfono.</string>
     <string name="velo_signup_user_hint">Elegido por Velo, puedes cambiarlo</string>
     <string name="velo_signup_password_hint">Creada por Velo y guardada en este teléfono. Anótala si quieres usar Velo también en otro teléfono.</string>
+    <string name="velo_signup_slow">Te conecto a través de Tor: la primera vez puede tardar hasta un minuto…</string>
 </resources>

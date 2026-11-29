@@ -26,7 +26,7 @@ import eu.siacs.conversations.entities.Account;
 import eu.siacs.conversations.ui.Activities;
 import eu.siacs.conversations.ui.XmppActivity;
 
-/** Velo 0.29: read-only state of connection, Tor and battery, on a screen you can photograph. */
+/** Velo 0.29: read-only state of connection, Tor and battery; 0.59: copied as text, as screenshots are blocked. */
 public class VeloDiagnosticsActivity extends XmppActivity {
 
     private static final int GOOD = 0xFF2FB36E;
@@ -38,7 +38,7 @@ public class VeloDiagnosticsActivity extends XmppActivity {
         @Override
         public void run() {
             // An open log stays still, so it can be selected and read
-            if (!torOpen && !crashOpen) {
+            if (!torOpen && !crashOpen && !stuckOpen) {
                 render();
             }
             handler.postDelayed(this, 3000);
@@ -47,6 +47,7 @@ public class VeloDiagnosticsActivity extends XmppActivity {
     private LinearLayout body;
     private boolean torOpen = false;
     private boolean crashOpen = false;
+    private boolean stuckOpen = false;
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
@@ -143,6 +144,50 @@ public class VeloDiagnosticsActivity extends XmppActivity {
         final String crash = VeloCrashLog.last(this);
         addDetails(R.string.velo_diag_crash, crash == null ? getString(R.string.velo_diag_no_crash) : crash,
                 crashOpen, open -> crashOpen = open);
+        // Velo 0.59: connections Velo repaired by itself, kept across a force stop
+        final String stuck = VeloStuckGuard.events(this);
+        addDetails(R.string.velo_diag_stuck, stuck == null ? getString(R.string.velo_diag_no_stuck) : stuck,
+                stuckOpen, open -> stuckOpen = open);
+
+        // Velo 0.59: screenshots are blocked and the user may have one phone only: copy as text
+        final com.google.android.material.button.MaterialButton copy =
+                new com.google.android.material.button.MaterialButton(this);
+        copy.setText(R.string.velo_diag_copy);
+        copy.setOnClickListener(v -> copyReport(account, stuck, crash));
+        final LinearLayout.LayoutParams copyParams = new LinearLayout.LayoutParams(-1, -2);
+        copyParams.bottomMargin = dp(12);
+        body.addView(copy, copyParams);
+    }
+
+    /** Everything on this screen as plain text, without the Tor log (it names relays). */
+    private void copyReport(@Nullable final Account account, @Nullable final String stuck, @Nullable final String crash) {
+        final StringBuilder out = new StringBuilder("Velo ").append(eu.siacs.conversations.BuildConfig.VERSION_NAME)
+                .append(" diagnostics\n");
+        final long now = SystemClock.elapsedRealtime();
+        if (account == null) {
+            out.append("no profile\n");
+        } else {
+            out.append("state: ").append(account.getStatus().name()).append('\n');
+            final var xmpp = account.getXmppConnection();
+            if (xmpp != null) {
+                out.append("attempts: ").append(xmpp.getAttempt()).append('\n');
+                out.append("last connect took: ").append(duration(xmpp.getVeloLastConnectMs())).append('\n');
+                out.append("last ping: ").append(ago(now, xmpp.getLastPingSent())).append('\n');
+                out.append("last packet: ").append(ago(now, xmpp.getLastPacketReceived())).append('\n');
+            }
+        }
+        out.append("tor: ").append(VeloTor.statusText(this)).append(", ready for ")
+                .append(duration(VeloTor.readyForMs())).append(", circuits ").append(VeloTor.circuits(this)).append('\n');
+        final PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        out.append("battery saver for Velo: ")
+                .append(power != null && power.isIgnoringBatteryOptimizations(getPackageName()) ? "off" : "on").append('\n');
+        out.append("\n== Repaired connections\n").append(stuck == null ? "none" : stuck).append('\n');
+        out.append("\n== Last error\n").append(crash == null ? "none" : crash).append('\n');
+        final android.content.ClipboardManager clipboard = getSystemService(android.content.ClipboardManager.class);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Velo", out.toString()));
+            android.widget.Toast.makeText(this, R.string.velo_diag_copied, android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void addHero(final boolean good, final String detail) {
