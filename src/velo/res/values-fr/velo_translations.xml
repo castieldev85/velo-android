@@ -150,7 +150,7 @@
     <string name="velo_server_name">Serveur</string>
     <string name="velo_whats_new_title">Nouveautés de Velo %s</string>
     <string name="velo_whats_new_ok">Compris</string>
-    <string name="velo_whats_new_text">Velo 0.59.1 : corrections de sécurité.\n\n• Les réactions et les votes des sondages partent uniquement chiffrés avec PQ OMEMO2. Avec une personne sur une autre app avec l’ancien OMEMO, on ne peut plus ajouter de réactions : avant, le serveur pouvait les voir.\n• La présentation pour les nouveaux dit clairement que les appels ne passent pas par Tor.\n• Depuis la 0.59 : si Velo reste sur « connexion » pendant une minute alors que Tor est prêt, elle relance la connexion toute seule, et le Diagnostic de connexion peut copier l’état en texte.</string>
+    <string name="velo_whats_new_text">Velo 0.59.2 : les cartes de bienvenue pour les nouveaux ne se perdent plus au premier lancement.\n\nDepuis la 0.59.1, corrections de sécurité :\n• Les réactions et les votes des sondages partent uniquement chiffrés avec PQ OMEMO2. Avec une personne sur une autre app avec l’ancien OMEMO, on ne peut plus ajouter de réactions : avant, le serveur pouvait les voir.\n• La présentation pour les nouveaux dit clairement que les appels ne passent pas par Tor.\n• Depuis la 0.59 : si Velo reste sur « connexion » pendant une minute alors que Tor est prêt, elle relance la connexion toute seule, et le Diagnostic de connexion peut copier l’état en texte.</string>
     <string name="velo_invite_title">Invitation</string>
     <string name="velo_invite_have">J\'ai une invitation</string>
     <string name="velo_invite_invalid_title">Ce n\'est pas une invitation Velo</string>

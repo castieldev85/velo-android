@@ -18,16 +18,17 @@ import eu.siacs.conversations.services.XmppConnectionService;
 public final class VeloWhatsNew {
 
     static final String SEEN = "velo_whats_new_seen";
-    private static boolean open = false;
+    /** Velo 0.59.2: asked to the window itself, see {@link VeloOpenDialog}. */
+    private static final VeloOpenDialog OPEN = new VeloOpenDialog();
 
     private VeloWhatsNew() {}
 
     public static boolean isOpen() {
-        return open;
+        return OPEN.isOpen();
     }
 
     public static void maybeShow(final Activity activity, final XmppConnectionService service) {
-        if (open || VeloIntro.isOpen() || activity.isFinishing() || service == null || VeloUpdater.account(service) == null) {
+        if (OPEN.isOpen() || VeloIntro.isOpen() || activity.isFinishing() || service == null || VeloUpdater.account(service) == null) {
             return;
         }
         final SharedPreferences preferences = service.getPreferences();
@@ -41,16 +42,14 @@ public final class VeloWhatsNew {
             preferences.edit().putInt(SEEN, current).apply();
             return;
         }
-        open = true;
-        new MaterialAlertDialogBuilder(activity)
+        OPEN.set(new MaterialAlertDialogBuilder(activity)
                 .setTitle(activity.getString(R.string.velo_whats_new_title, BuildConfig.VERSION_NAME))
                 .setMessage(text)
                 .setCancelable(false)
                 .setPositiveButton(
                         R.string.velo_whats_new_ok,
                         (d, w) -> preferences.edit().putInt(SEEN, current).apply())
-                .setOnDismissListener(d -> open = false)
-                .show();
+                .show());
     }
 
     /** True when this package was installed over an older one, false on a first install. */

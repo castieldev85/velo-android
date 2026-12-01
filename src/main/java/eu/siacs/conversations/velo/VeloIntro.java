@@ -35,16 +35,17 @@ public final class VeloIntro {
         R.drawable.main_logo, R.drawable.ic_forum_24dp, R.drawable.rounded_account_circle_24
     };
 
-    private static boolean open = false;
+    /** Velo 0.59.2: asked to the window itself, see {@link VeloOpenDialog}. */
+    private static final VeloOpenDialog OPEN = new VeloOpenDialog();
 
     private VeloIntro() {}
 
     public static boolean isOpen() {
-        return open;
+        return OPEN.isOpen();
     }
 
     public static void maybeShow(final Activity activity, final XmppConnectionService service) {
-        if (open || activity.isFinishing() || service == null || VeloUpdater.account(service) == null) {
+        if (OPEN.isOpen() || activity.isFinishing() || service == null || VeloUpdater.account(service) == null) {
             return;
         }
         final SharedPreferences preferences = service.getPreferences();
@@ -56,7 +57,6 @@ public final class VeloIntro {
             preferences.edit().putBoolean(DONE, true).apply();
             return;
         }
-        open = true;
         final View view = LayoutInflater.from(activity).inflate(R.layout.velo_intro, null);
         final ImageView icon = view.findViewById(R.id.velo_intro_icon);
         final TextView title = view.findViewById(R.id.velo_intro_title);
@@ -81,7 +81,6 @@ public final class VeloIntro {
                         .setCancelable(false)
                         .setPositiveButton(R.string.velo_intro_next, null)
                         .setNegativeButton(R.string.velo_intro_skip, (d, w) -> finish.run())
-                        .setOnDismissListener(d -> open = false)
                         .create();
         final Runnable show =
                 () -> {
@@ -114,6 +113,7 @@ public final class VeloIntro {
                                     });
                 });
         dialog.show();
+        OPEN.set(dialog);
     }
 
     /** "● ○ ○" for the first page, and so on. */

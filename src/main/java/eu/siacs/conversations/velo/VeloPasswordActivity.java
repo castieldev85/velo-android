@@ -42,7 +42,8 @@ public class VeloPasswordActivity extends XmppActivity
     private static final String ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int LENGTH = 20;
     public static final double MIN_STRENGTH = 64;
-    private static boolean noticeOpen = false;
+    /** Velo 0.59.2: asked to the window itself, see {@link VeloOpenDialog}. */
+    private static final VeloOpenDialog NOTICE = new VeloOpenDialog();
 
     /** Velo 0.42.2: whoever joins with an invite picks a strong password, so no notice for them. */
     public static void noticeNotNeeded(final XmppConnectionService service) {
@@ -60,7 +61,7 @@ public class VeloPasswordActivity extends XmppActivity
     /** From the home, once: "later" asks again a few days after. */
     public static void maybeShowNotice(final Activity activity, final XmppConnectionService service) {
         final Account account = VeloUpdater.account(service);
-        if (account == null || !account.isOnlineAndConnected() || noticeOpen || activity.isFinishing()
+        if (account == null || !account.isOnlineAndConnected() || NOTICE.isOpen() || activity.isFinishing()
                 || VeloWhatsNew.isOpen() || VeloIntro.isOpen()) {
             return;
         }
@@ -69,8 +70,7 @@ public class VeloPasswordActivity extends XmppActivity
                 || System.currentTimeMillis() < preferences.getLong(NOTICE_NEXT, 0)) {
             return;
         }
-        noticeOpen = true;
-        new MaterialAlertDialogBuilder(activity)
+        NOTICE.set(new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.velo_password_notice_title)
                 .setMessage(R.string.velo_password_notice_text)
                 .setPositiveButton(
@@ -83,8 +83,7 @@ public class VeloPasswordActivity extends XmppActivity
                                         .edit()
                                         .putLong(NOTICE_NEXT, System.currentTimeMillis() + ASK_AGAIN_MS)
                                         .apply())
-                .setOnDismissListener(d -> noticeOpen = false)
-                .show();
+                .show());
     }
 
     /** The same measure as the server (ejabberd_auth:entropy), so what passes here passes there. */

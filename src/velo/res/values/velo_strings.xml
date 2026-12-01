@@ -230,7 +230,7 @@
     <!-- Velo 0.38: window with the news after an update (rewrite velo_whats_new_text for every release) -->
     <string name="velo_whats_new_title">What\'s new in Velo %s</string>
     <string name="velo_whats_new_ok">Got it</string>
-    <string name="velo_whats_new_text">Velo 0.59.1: security fixes.\n\n• Reactions and poll votes now leave only encrypted with PQ OMEMO2. With people on another app using the old OMEMO, reactions can no longer be added: before, the server could see them.\n• The introduction for new users now says clearly that calls do not go through Tor.\n• Since 0.59: if Velo stays on “connecting” for a minute while Tor is ready, it starts the connection over by itself, and Connection diagnostics can copy the state as text.</string>
+    <string name="velo_whats_new_text">Velo 0.59.2: the welcome cards for new users no longer get lost on the first launch.\n\nSince 0.59.1, security fixes:\n• Reactions and poll votes now leave only encrypted with PQ OMEMO2. With people on another app using the old OMEMO, reactions can no longer be added: before, the server could see them.\n• The introduction for new users now says clearly that calls do not go through Tor.\n• Since 0.59: if Velo stays on “connecting” for a minute while Tor is ready, it starts the connection over by itself, and Connection diagnostics can copy the state as text.</string>
     <!-- Velo 0.41: remote wipe from Manage users -->
     <string name="velo_admin_action_remove_wipe">Remove and wipe their phone</string>
     <string name="velo_admin_action_wipe_phone">Wipe their phone only</string>
