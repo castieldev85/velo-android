@@ -8904,6 +8904,12 @@ public class XmppConnectionService extends Service {
                     return false;
                 }
 
+                // Velo 0.59.1 (review 01/12/2026, R2): reactions and poll votes only inside OMEMO2
+                if (!eu.siacs.conversations.velo.VeloReactionGuard.allowed(conversation.getNextEncryption())) {
+                    Log.d(Config.LOGTAG, "refusing to send reactions outside OMEMO2");
+                    return false;
+                }
+
                 final var packet =
                         mMessageGenerator.reaction(reactTo, typeGroupChat, message, reactToId, reactions);
 

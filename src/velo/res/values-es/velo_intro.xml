@@ -5,7 +5,7 @@
     <string name="velo_intro_skip">Saltar</string>
     <string name="velo_intro_start">Empezar</string>
     <string name="velo_intro_1_title">Bienvenido a Velo</string>
-    <string name="velo_intro_1_text">Sin número de teléfono y sin correo, solo un nombre de usuario. Velo se conecta siempre a través de Tor, así tu dirección IP y tu ubicación quedan ocultas. Sin anuncios, sin rastreo, y el código es abierto.</string>
+    <string name="velo_intro_1_text">Sin número de teléfono y sin correo, solo un nombre de usuario. Mensajes, fotos y archivos pasan siempre por Tor, así tu dirección IP y tu ubicación quedan ocultas. Las llamadas no: Velo te lo recuerda antes de cada llamada. Sin anuncios, sin rastreo, y el código es abierto.</string>
     <string name="velo_intro_2_title">Empieza un chat</string>
     <string name="velo_intro_2_text">Abre Contactos para añadir a alguien por su nombre de usuario, o envíale una invitación. Puede que Team Velo ya esté en tus contactos: escribe ahí para preguntas o problemas, responde el desarrollador.</string>
     <string name="velo_intro_3_title">Historias y perfiles</string>

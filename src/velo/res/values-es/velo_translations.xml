@@ -155,7 +155,7 @@
     <string name="velo_server_name">Servidor</string>
     <string name="velo_whats_new_title">Novedades de Velo %s</string>
     <string name="velo_whats_new_ok">Entendido</string>
-    <string name="velo_whats_new_text">Velo 0.59: una conexión más estable.\n\n• Si Velo se queda en “conectando” durante un minuto con Tor listo, ahora rehace la conexión por sí sola: ya no hace falta forzar el cierre de la app.\n• Ajustes → Diagnóstico de conexión → “Copiar el diagnóstico” copia el estado de la conexión como texto, para pegarlo en un mensaje cuando algo falla.\n• Al crear una cuenta ahora se ve que Velo está trabajando, y que la primera conexión a través de Tor puede tardar hasta un minuto.</string>
+    <string name="velo_whats_new_text">Velo 0.59.1: correcciones de seguridad.\n\n• Las reacciones y los votos de las encuestas salen solo cifrados con PQ OMEMO2. Con quien usa otra app con el OMEMO antiguo ya no se pueden poner reacciones: antes el servidor podía verlas.\n• La presentación para quien es nuevo dice claramente que las llamadas no pasan por Tor.\n• Desde la 0.59: si Velo se queda en “conectando” durante un minuto con Tor listo, rehace la conexión por sí sola, y en Diagnóstico de conexión puedes copiar el estado como texto.</string>
     <string name="velo_invite_title">Invitación</string>
     <string name="velo_invite_have">Tengo una invitación</string>
     <string name="velo_invite_invalid_title">No es una invitación de Velo</string>
