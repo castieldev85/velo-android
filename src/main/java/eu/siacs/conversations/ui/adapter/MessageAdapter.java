@@ -1258,25 +1258,14 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageI
             }
         }
         final int mine = eu.siacs.conversations.velo.VeloPoll.ourVote(aggregated.ourReactions);
-        // Velo 0.51.1: buttons for everyone until they vote, the poll's author too (as Telegram);
-        // in 0.51.0 the author saw empty bars and no way to vote
-        final boolean results = mine >= 0;
+        // Velo 0.59.3: results are always shown, to everyone, as on WhatsApp: the author sees what
+        // people voted without having to vote (0.51.1 showed only buttons and "1 vote" until you
+        // voted). Each answer is tapped to vote: ○ = not chosen, ✓ = your choice.
         final float density = activity.getResources().getDisplayMetrics().density;
         for (int i = 0; i < n; i++) {
             final int choice = i;
             final View.OnClickListener vote = v -> sendReactions(message,
                     eu.siacs.conversations.velo.VeloPoll.vote(aggregated.ourReactions, choice));
-            if (!results) {
-                final MaterialButton button = new MaterialButton(activity, null,
-                        com.google.android.material.R.attr.materialButtonOutlinedStyle);
-                button.setText(poll.options.get(i));
-                button.setAllCaps(false);
-                button.setOnClickListener(vote);
-                button.setContentDescription("velo_poll_choice_" + (i + 1));
-                box.addView(button, new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                continue;
-            }
             final int percent = eu.siacs.conversations.velo.VeloPoll.percent(votes[i], total);
             final LinearLayout row = new LinearLayout(activity);
             row.setOrientation(LinearLayout.VERTICAL);
@@ -1289,7 +1278,7 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageI
             final LinearLayout line = new LinearLayout(activity);
             line.setOrientation(LinearLayout.HORIZONTAL);
             final TextView label = new TextView(activity);
-            label.setText((i == mine ? "✓ " : "") + poll.options.get(i));
+            label.setText((i == mine ? "✓ " : "○ ") + poll.options.get(i));
             setTextColor(label, bubbleColor);
             if (i == mine) {
                 label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
@@ -1327,10 +1316,8 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageI
             footer.setText(R.string.velo_poll_no_votes);
         } else {
             final String count = activity.getResources().getQuantityString(R.plurals.velo_poll_votes, total, total);
-            footer.setText(results ? count + " · " + activity.getString(R.string.velo_poll_see_voters) : count);
-            if (results) {
-                footer.setOnClickListener(v -> veloShowPollVoters(message, poll, voters));
-            }
+            footer.setText(count + " · " + activity.getString(R.string.velo_poll_see_voters));
+            footer.setOnClickListener(v -> veloShowPollVoters(message, poll, voters));
         }
         box.addView(footer);
         box.setVisibility(View.VISIBLE);
