@@ -1537,6 +1537,7 @@
     <string name="pref_auto_update_now_playing">Update automatically from system media (needs notification access)</string>
     <string name="pref_update_track_longer_than">Only update tracks longer than</string>
     <string name="message_retracted">Message retracted</string>
+    <string name="quoted_message_deleted">Message deleted</string>
     <string name="message_is_too_long">Message is too long</string>
     <string name="pref_custom_resource_name">Custom client resource name</string>
     <string name="pref_custom_resource_name_summary">Set a custom name for your client\'s resource</string>

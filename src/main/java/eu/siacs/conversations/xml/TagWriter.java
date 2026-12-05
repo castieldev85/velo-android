@@ -1,7 +1,7 @@
 package eu.siacs.conversations.xml;
 
+import android.os.SystemClock;
 import eu.siacs.conversations.velo.Log;
-
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -17,10 +17,23 @@ public class TagWriter {
     private OutputStreamWriter outputStream;
     private boolean finished = false;
 
+    // Stanzas longer than this are written (and flushed) in CHUNK_SIZE pieces so that upload
+    // progress is observable while the socket is blocked on a slow or throttling server.
+    private static final int CHUNK_THRESHOLD = 16 * 1024;
+    private static final int CHUNK_SIZE = 8 * 1024;
+
     private final LinkedBlockingQueue<StreamElement> writeQueue = new LinkedBlockingQueue<>();
     private CountDownLatch stanzaWriterCountDownLatch = null;
 
-    private final Thread asyncStanzaWriter = new Thread() {
+    // True while the async writer has queued or in-flight stanzas; lastWriteProgress is the
+    // elapsedRealtime of the last chunk or stanza the socket accepted. Together they tell a
+    // connection that is still busy uploading (e.g. a ~230 KB OMEMO2 bundle to a server that
+    // throttles client input) from one that is dead, see isMakingWriteProgress().
+    private volatile boolean draining = false;
+    private volatile long lastWriteProgress = 0;
+
+    private final Thread asyncStanzaWriter =
+            new Thread() {
 
         @Override
         public void run() {
@@ -31,10 +44,23 @@ public class TagWriter {
                 }
                 try {
                     final var output = writeQueue.take();
-                    outputStream.write(output.toString());
+                            draining = true;
+                            final String data = output.toString();
+                            if (data.length() > CHUNK_THRESHOLD) {
+                                for (int off = 0; off < data.length(); off += CHUNK_SIZE) {
+                                    outputStream.write(
+                                            data, off, Math.min(CHUNK_SIZE, data.length() - off));
+                                    outputStream.flush();
+                                    lastWriteProgress = SystemClock.elapsedRealtime();
+                                }
+                            } else {
+                                outputStream.write(data);
+                            }
                     if (writeQueue.isEmpty()) {
                         outputStream.flush();
                     }
+                            lastWriteProgress = SystemClock.elapsedRealtime();
+                            draining = !writeQueue.isEmpty();
                 } catch (Exception e) {
                     break;
                 }
@@ -94,8 +120,20 @@ public class TagWriter {
                     // already started
                 }
             }
+            draining = true;
             writeQueue.add(stanza);
         }
+    }
+
+    /**
+     * Whether queued stanzas are still being written and the socket accepted data within the last
+     * {@code withinMs} milliseconds. A dead connection stops accepting data once the TCP send buffer
+     * is full, so this turns false again on its own.
+     */
+    public boolean isMakingWriteProgress(final long withinMs) {
+        return draining
+                && outputStream != null
+                && SystemClock.elapsedRealtime() - lastWriteProgress < withinMs;
     }
 
     public void finish() {

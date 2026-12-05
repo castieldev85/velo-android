@@ -2798,6 +2798,46 @@ public class DatabaseBackend extends SQLiteOpenHelper {
 
 
 
+    /** Stored replies whose {@code <reply>} names one of {@code ids}. (monocles ddcf34b606) */
+    public List<Message> findRepliesTo(
+            final Conversation conversation, final Collection<String> ids) {
+        final List<Message> result = new ArrayList<>();
+        if (ids.isEmpty() || conversation == null) return result;
+        final List<String> params = new ArrayList<>();
+        params.add(conversation.getUuid());
+        final List<String> conditions = new ArrayList<>();
+        for (final String id : ids) {
+            // stored XML-escaped: fall back to all replies, the parsed <reply> decides
+            final boolean plain = id.chars().noneMatch(c -> "<>&\"'".indexOf(c) >= 0);
+            conditions.add("instr(" + Message.PAYLOADS + ", ?) > 0");
+            params.add(plain ? id : "urn:xmpp:reply:0");
+        }
+        final SQLiteDatabase db = this.getReadableDatabase();
+        try (final Cursor cursor =
+                db.rawQuery(
+                        "SELECT * FROM "
+                                + Message.TABLENAME
+                                + " WHERE "
+                                + Message.CONVERSATION
+                                + "=? AND ("
+                                + TextUtils.join(" OR ", conditions)
+                                + ")",
+                        params.toArray(new String[0]))) {
+            while (cursor.moveToNext()) {
+                try {
+                    final Message m = Message.fromCursor(cursor, conversation);
+                    final Element reply = m.getReply();
+                    if (reply != null && ids.contains(reply.getAttribute("id"))) {
+                        result.add(m);
+                    }
+                } catch (final Exception e) {
+                    Log.e(Config.LOGTAG, "unable to restore message");
+                }
+            }
+        }
+        return result;
+    }
+
     /**
      * Finds the messages a reply points at. Only messages of {@code conversation} itself: ids are
      * visible to servers and remote ids are chosen by senders, so a lookup across the database
@@ -3967,12 +4007,14 @@ public class DatabaseBackend extends SQLiteOpenHelper {
      * are merged, so the text of a disappeared message could still be read back from the index.
      * With {@code secure_delete} on, the pages this frees are zeroed.
      */
-    public void optimizeSearchIndex() {
+    public boolean optimizeSearchIndex() {
         try {
             getWritableDatabase()
                     .execSQL("INSERT INTO messages_index(messages_index) VALUES('optimize')");
+            return true;
         } catch (final Exception e) {
             Log.w(Config.LOGTAG, "could not optimize messages_index", e);
+            return false;
         }
     }
 

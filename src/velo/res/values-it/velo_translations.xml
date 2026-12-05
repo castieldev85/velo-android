@@ -677,6 +677,7 @@
     <string name="ephemeral_messages_off">Disattivati</string>
     <string name="ephemeral_messages_change">Cambia</string>
     <string name="playback_speed">Velocità di riproduzione</string>
+    <string name="quoted_message_deleted">Messaggio eliminato</string>
     <plurals name="album_more_description">
         <item quantity="one">%1$d altra foto</item>
         <item quantity="other">%1$d altre foto</item>

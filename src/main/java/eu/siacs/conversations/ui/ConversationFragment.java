@@ -3451,6 +3451,8 @@ public class ConversationFragment extends XmppFragment
                         messageToRetract.setDeleted(true);
                         // Persist the retracted state. The 'true' ensures the body is updated.
                         activity.xmppConnectionService.updateMessage(messageToRetract, false);
+                        // replies quote "Message deleted" and drop their copy (monocles ddcf34b606)
+                        activity.xmppConnectionService.detachRepliesFrom(messageToRetract, null);
                         activity.xmppConnectionService.deleteMessage(messageToRetract);
                         activity.xmppConnectionService.deleteMessage(retractionMessage);
                         activity.onConversationsListItemUpdated();

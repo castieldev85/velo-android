@@ -150,7 +150,7 @@
     <string name="velo_server_name">Serveur</string>
     <string name="velo_whats_new_title">Nouveautés de Velo %s</string>
     <string name="velo_whats_new_ok">Compris</string>
-    <string name="velo_whats_new_text">Velo 0.59.3 : les sondages montrent les résultats à tout le monde, même avant de voter, comme sur WhatsApp : la personne qui crée un sondage voit comment on a voté et qui a voté. Pour voter, touchez une réponse.\n\nDepuis la 0.59.2 : les cartes de bienvenue pour les nouveaux ne se perdent plus au premier lancement.\n\nDepuis la 0.59.1, corrections de sécurité :\n• Les réactions et les votes des sondages partent uniquement chiffrés avec PQ OMEMO2. Avec une personne sur une autre app avec l’ancien OMEMO, on ne peut plus ajouter de réactions : avant, le serveur pouvait les voir.\n• La présentation pour les nouveaux dit clairement que les appels ne passent pas par Tor.\n• Depuis la 0.59 : si Velo reste sur « connexion » pendant une minute alors que Tor est prêt, elle relance la connexion toute seule, et le Diagnostic de connexion peut copier l’état en texte.</string>
+    <string name="velo_whats_new_text">Velo 0.60.0 : corrections de sécurité et de fiabilité.\n• Première connexion plus rapide : les clés de chiffrement envoyées au serveur pèsent maintenant environ un tiers, donc un nouveau compte ou un réseau lent se connecte en quelques secondes et non en minutes.\n• Chaque téléphone a un numéro d\'identité plus long, vérifié avant usage : deux téléphones du même compte ne peuvent plus entrer en conflit.\n• Bibliothèque de chiffrement mise à jour, avec des contrôles plus stricts des clés post-quantiques reçues.\n• Quand un message est supprimé, les réponses affichent \"Message supprimé\" et son texte disparaît aussi des réponses et de la recherche.</string>
     <string name="velo_invite_title">Invitation</string>
     <string name="velo_invite_have">J\'ai une invitation</string>
     <string name="velo_invite_invalid_title">Ce n\'est pas une invitation Velo</string>
@@ -201,4 +201,5 @@
     <string name="ephemeral_messages_change">Modifier</string>
     <string name="playback_speed">Vitesse de lecture</string>
     <string name="velo_contact_name_hint">Nom d\'utilisateur</string>
+    <string name="quoted_message_deleted">Message supprimé</string>
 </resources>

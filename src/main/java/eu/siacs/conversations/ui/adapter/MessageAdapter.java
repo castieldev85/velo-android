@@ -1482,7 +1482,10 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageI
                 if (message.getInReplyTo() == null) {
                     startsWithQuote = true;
                 } else {
-                    viewHolder.inReplyToQuote().setText(body.subSequence(start, end));
+                    viewHolder.inReplyToQuote().setText(
+                            message.getInReplyTo().isGoneFromChat()
+                                    ? activity.getString(R.string.quoted_message_deleted)
+                                    : body.subSequence(start, end));
                     viewHolder.inReplyToQuote().setVisibility(View.VISIBLE);
                     viewHolder.inReplyToBox().setVisibility(View.VISIBLE);
                     body.delete(start, end);
@@ -2792,12 +2795,18 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageI
         } else {
             viewHolder.inReplyToBox().setVisibility(View.VISIBLE);
             viewHolder.inReplyTo().setText(UIHelper.getMessageDisplayName(message.getInReplyTo()));
-            viewHolder.inReplyToBox().setOnClickListener(v -> {
-                ReplyClickListener l = listener.get();
-                if (l != null) {
-                    l.onReplyClick(message);
-                }
-            });
+            if (message.getInReplyTo().isGoneFromChat()) {
+                // hidden parent: nothing to jump to (monocles ddcf34b606)
+                viewHolder.inReplyToBox().setOnClickListener(null);
+                viewHolder.inReplyToBox().setClickable(false);
+            } else {
+                viewHolder.inReplyToBox().setOnClickListener(v -> {
+                    ReplyClickListener l = listener.get();
+                    if (l != null) {
+                        l.onReplyClick(message);
+                    }
+                });
+            }
             setTextColor(viewHolder.inReplyTo(), bubbleColor);
         }
 

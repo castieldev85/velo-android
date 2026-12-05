@@ -86,13 +86,21 @@ public class SQLiteAxolotlStore implements SignalProtocolStore {
      */
     public static final String JSONKEY_LEGACY_BUNDLE_PUBLISHED = "axolotl_legacy_bundle_published";
 
+    /**
+     * Present while a freshly generated device id has not yet been checked against the account's
+     * own device lists (see {@link OwnDeviceIdCheck}). Nothing is published under the id while it
+     * is set; it is cleared before the first publish. Accounts whose id predates the check never
+     * carry it, so their id is never changed.
+     */
+    public static final String JSONKEY_DEVICE_ID_PENDING = "axolotl_reg_id_pending";
+
     private static final int NUM_TRUSTS_TO_CACHE = 100;
 
     private final Account account;
     private final XmppConnectionService mXmppConnectionService;
 
     private IdentityKeyPair identityKeyPair;
-    private int localRegistrationId;
+    private volatile int localRegistrationId;
     private int currentPreKeyId = 0;
     private int currentKemPreKeyId = 0;
 
@@ -132,8 +140,22 @@ public class SQLiteAxolotlStore implements SignalProtocolStore {
     }
 
     private static int generateRegistrationId() {
-        Log.i(Config.LOGTAG, AxolotlService.LOGPREFIX + " : " + "Generating axolotl registration ID...");
-        return new SecureRandom().nextInt(16380) + 1;
+        Log.i(
+                Config.LOGTAG,
+                AxolotlService.LOGPREFIX + " : " + "Generating axolotl registration ID...");
+        return randomDeviceId(new SecureRandom());
+    }
+
+    /**
+     * The registration id doubles as this device's OMEMO device id for both the legacy and the
+     * OMEMO2 stack. It is drawn uniformly from 1..2^31-1, as on the desktop client and as
+     * Conversations did before the libsignal-client migration: the device id is public, so its size
+     * is no secret, but a 14-bit range made two devices of one account collide far too often. The
+     * upper bound keeps it a positive Java int (XEP-0384 0.3 ids are 31-bit). Remote ids are not
+     * held to this range; any id in 1..2^31-1 is accepted.
+     */
+    static int randomDeviceId(final SecureRandom random) {
+        return random.nextInt(Integer.MAX_VALUE) + 1;
     }
 
     /**
@@ -216,7 +238,9 @@ public class SQLiteAxolotlStore implements SignalProtocolStore {
             Log.i(Config.LOGTAG, AxolotlService.getLogprefix(account)
                     + "Could not retrieve axolotl registration id for account " + account.getJid());
             reg_id = generateRegistrationId();
-            boolean success = this.account.setKey(JSONKEY_REGISTRATION_ID, Integer.toString(reg_id));
+            boolean success =
+                    this.account.setKey(JSONKEY_REGISTRATION_ID, Integer.toString(reg_id))
+                            && this.account.setKey(JSONKEY_DEVICE_ID_PENDING, "true");
             if (success) {
                 mXmppConnectionService.databaseBackend.updateAccount(account);
             } else {
@@ -267,6 +291,29 @@ public class SQLiteAxolotlStore implements SignalProtocolStore {
     @Override
     public int getLocalRegistrationId() {
         return localRegistrationId;
+    }
+
+    /** Whether the own device id was generated but not yet checked for a collision. */
+    public boolean isDeviceIdPending() {
+        return account.getKey(JSONKEY_DEVICE_ID_PENDING) != null;
+    }
+
+    /** The pending id is not used by another device of the account; it may now be published. */
+    public synchronized void confirmDeviceId() {
+        account.setKey(JSONKEY_DEVICE_ID_PENDING, null); // JSONObject.put(name, null) removes it
+        mXmppConnectionService.databaseBackend.updateAccount(account);
+    }
+
+    /**
+     * Another device of the account already announces the pending id: switch to {@code
+     * newDeviceId} (chosen by {@link OwnDeviceIdCheck} to avoid every listed id) and confirm it in
+     * the same write. Nothing was published under the old id, so nothing has to be withdrawn.
+     */
+    public synchronized void replaceDeviceId(final int newDeviceId) {
+        account.setKey(JSONKEY_REGISTRATION_ID, Integer.toString(newDeviceId));
+        account.setKey(JSONKEY_DEVICE_ID_PENDING, null);
+        localRegistrationId = newDeviceId;
+        mXmppConnectionService.databaseBackend.updateAccount(account);
     }
 
     @Override

@@ -157,6 +157,9 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
     public static final Object PLAIN_TEXT_SPAN = new PlainTextSpan();
     public static final String DELETED_MESSAGE_BODY = "it.velo.chat.message_deleted";
 
+    /** Quote text for a reply whose parent is gone; the adapter shows a label instead. */
+    public static final String GONE_QUOTE_PLACEHOLDER = "\u2026";
+
     public boolean markable = false;
     protected String conversationUuid;
     protected Jid counterpart;
@@ -981,6 +984,132 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
         return this.deleted;
     }
 
+    /**
+     * Hidden from its chat (retracted, moderated, deleted without files left, expired): quotes
+     * show a placeholder. (monocles ddcf34b606)
+     */
+    public boolean isGoneFromChat() {
+        return getRetractId() != null
+                || DELETED_MESSAGE_BODY.equals(this.body)
+                || (isDeleted() && (getModerated() != null || !hasFileLeft()))
+                || (getExpireAt() > 0 && getExpireAt() < System.currentTimeMillis());
+    }
+
+    /** Retracted by us, its sender or a moderator (not just deleted locally or expired). */
+    public boolean isRetracted() {
+        return getRetractId() != null
+                || DELETED_MESSAGE_BODY.equals(this.body)
+                || getModerated() != null;
+    }
+
+    /** Whether any file of this message is still there: its own, or one of its extra files. */
+    public boolean hasFileLeft() {
+        if (!isDeleted()) {
+            return true;
+        }
+        for (final Message attachment : new ArrayList<>(this.attachments)) {
+            if (!attachment.isDeleted()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Drops the XEP-0461 reply fallback from the body and shifts the other fallback spans; keeps
+     * {@code <reply>}.
+     *
+     * @return whether the body changed
+     */
+    public synchronized boolean stripReplyFallback() {
+        final List<Element> replyFallbacks = getFallbacks("urn:xmpp:reply:0");
+        if (replyFallbacks.isEmpty() || this.body == null) return false;
+        final int length = this.body.codePointCount(0, this.body.length());
+        final List<int[]> ranges = new ArrayList<>();
+        for (final Element fallback : replyFallbacks) {
+            for (final Element span : fallback.getChildren()) {
+                if (!"body".equals(span.getName())) continue;
+                final String start = span.getAttribute("start");
+                final String end = span.getAttribute("end");
+                if (start == null || end == null) {
+                    // no range: the whole body is the fallback
+                    ranges.add(new int[] {0, length});
+                    continue;
+                }
+                try {
+                    final int s = Integer.parseInt(start);
+                    final int e = Integer.parseInt(end);
+                    if (s < 0 || e > length || s >= e) return false;
+                    ranges.add(new int[] {s, e});
+                } catch (final NumberFormatException ex) {
+                    return false;
+                }
+            }
+        }
+        if (ranges.isEmpty()) return false;
+        // merge overlaps so nothing is removed twice
+        ranges.sort((a, b) -> Integer.compare(a[0], b[0]));
+        final List<int[]> merged = new ArrayList<>();
+        for (final int[] range : ranges) {
+            final int[] last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
+            if (last != null && range[0] <= last[1]) {
+                last[1] = Math.max(last[1], range[1]);
+            } else {
+                merged.add(new int[] {range[0], range[1]});
+            }
+        }
+        final StringBuilder stripped = new StringBuilder(this.body);
+        for (int i = merged.size() - 1; i >= 0; i--) {
+            final int[] range = merged.get(i);
+            stripped.delete(
+                    stripped.offsetByCodePoints(0, range[0]),
+                    stripped.offsetByCodePoints(0, range[1]));
+        }
+        // shift the other fallback spans
+        for (final Element fallback : this.payloads) {
+            if (!"fallback".equals(fallback.getName())
+                    || !"urn:xmpp:fallback:0".equals(fallback.getNamespace())
+                    || replyFallbacks.contains(fallback)) continue;
+            for (final Element span : fallback.getChildren()) {
+                if (!"body".equals(span.getName())) continue;
+                try {
+                    final String start = span.getAttribute("start");
+                    final String end = span.getAttribute("end");
+                    if (start == null || end == null) continue;
+                    span.setAttribute(
+                            "start",
+                            String.valueOf(shiftedOffset(Integer.parseInt(start), merged)));
+                    span.setAttribute(
+                            "end", String.valueOf(shiftedOffset(Integer.parseInt(end), merged)));
+                } catch (final NumberFormatException ignored) {
+                    // keep as is
+                }
+            }
+        }
+        this.payloads.removeAll(replyFallbacks);
+        setBodyPreserveXHTML(stripped.toString());
+        return true;
+    }
+
+    /** {@code offset} after the (sorted, disjoint) {@code removed} code point ranges are gone. */
+    private static int shiftedOffset(final int offset, final List<int[]> removed) {
+        int shift = 0;
+        for (final int[] range : removed) {
+            if (offset <= range[0]) break;
+            shift += Math.min(offset, range[1]) - range[0];
+        }
+        return offset - shift;
+    }
+
+    /** Drops a file type: a private file stays a private message. */
+    public void dropFileType() {
+        if (type == TYPE_PRIVATE_FILE) {
+            type = TYPE_PRIVATE;
+        } else if (type == TYPE_IMAGE || type == TYPE_FILE) {
+            type = TYPE_TEXT;
+        }
+    }
+
     /** XEP-0393: the sender asked for this message not to be styled. */
     public boolean isUnstyled() {
         if (this.payloads == null) return false;
@@ -1410,8 +1539,13 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
             // Don't show quote if it's the message right before us
             // if (prev() != null && prev().getUuid().equals(getInReplyTo().getUuid())) return spannableBody;
 
-            final var quote = getInReplyTo().getSpannableBody(thumbnailer, fallbackImg);
-            if ((getInReplyTo().isFileOrImage() || getInReplyTo().isOOb()) && getInReplyTo().getFileParams() != null) {
+            // a removed parent is quoted by a placeholder only (monocles ddcf34b606)
+            final boolean parentGone = getInReplyTo().isGoneFromChat();
+            final var quote =
+                    parentGone
+                            ? new SpannableStringBuilder(GONE_QUOTE_PLACEHOLDER)
+                            : getInReplyTo().getSpannableBody(thumbnailer, fallbackImg);
+            if (!parentGone && (getInReplyTo().isFileOrImage() || getInReplyTo().isOOb()) && getInReplyTo().getFileParams() != null) {
                 quote.insert(0, ":image:");
                 final var cid = getInReplyTo().getFileParams().getCids().isEmpty() ? null : getInReplyTo().getFileParams().getCids().get(0);
                 Drawable thumbnail = thumbnailer == null || cid == null ? null : thumbnailer.getThumbnail(cid);

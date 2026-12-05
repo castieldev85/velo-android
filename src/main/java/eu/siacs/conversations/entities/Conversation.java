@@ -596,6 +596,31 @@ public class Conversation extends AbstractEntity
         }
     }
 
+    /** Loaded replies to {@code parent}, by quoted instance, uuid or {@code <reply>} id. */
+    public List<Message> findLoadedRepliesTo(
+            final Message parent, final Collection<String> uuids, final Collection<String> ids) {
+        final List<Message> found = new ArrayList<>();
+        final List<Object> loaded = new ArrayList<>();
+        synchronized (this.messages) {
+            loaded.addAll(this.messages);
+        }
+        loaded.addAll(java.util.Arrays.asList(historyPartMessages.toArray()));
+        for (final Object o : loaded) {
+            if (!(o instanceof Message message) || message == parent || found.contains(message)) {
+                continue;
+            }
+            final Message inReplyTo = message.getInReplyTo();
+            final Element reply = message.getReply();
+            final String replyId = reply == null ? null : reply.getAttribute("id");
+            if (inReplyTo == parent
+                    || (inReplyTo != null && uuids.contains(inReplyTo.getUuid()))
+                    || (replyId != null && ids.contains(replyId))) {
+                found.add(message);
+            }
+        }
+        return found;
+    }
+
     /**
      * The loaded messages with one of these uuids: the live list and, while the chat shows an
      * older part of the history, the messages of that part, which are separate objects the chat

@@ -449,6 +449,12 @@ public class ImportBackupWorker extends Worker {
             if (!Strings.isNullOrEmpty(deviceId) && this.includeOmemo) {
                 try {
                     importReadyKeys.put(SQLiteAxolotlStore.JSONKEY_REGISTRATION_ID, deviceId);
+                    // An id that was never checked for collisions (see OwnDeviceIdCheck) must stay
+                    // unchecked, or it would be published without the check.
+                    final var pending = keys.optString(SQLiteAxolotlStore.JSONKEY_DEVICE_ID_PENDING);
+                    if (!Strings.isNullOrEmpty(pending)) {
+                        importReadyKeys.put(SQLiteAxolotlStore.JSONKEY_DEVICE_ID_PENDING, pending);
+                    }
                 } catch (final JSONException e) {
                     Log.e(Config.LOGTAG, "error writing omemo registration id", e);
                 }

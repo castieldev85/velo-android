@@ -331,10 +331,16 @@ public class MessageParser extends AbstractParser
         }
         target.clearPayloads();
         target.setFileParams(null);
+        // the file name is its content hash (monocles ddcf34b606)
+        target.setRelativeFilePath(null);
+        target.dropFileType();
+        target.setReactions(Collections.<Reaction>emptyList());
         target.addPayload(retractElement);
 
         target.setDeleted(true);
         target.setRetractId(retractId);
+        // replies quote a placeholder and drop their copy
+        mXmppConnectionService.detachRepliesFrom(target, previewUuid);
         // a pin keeps its own copy of the text (stored under either uuid, see ownUuids above)
         mXmppConnectionService.databaseBackend.unpinMessage(target.getUuid());
         if (previewUuid != null && !previewUuid.equals(target.getUuid())) {
@@ -2930,8 +2936,10 @@ public class MessageParser extends AbstractParser
                                         replacedMessage.getRemoteMsgId(),
                                         replacedMessage.getServerMsgId());
                             }
-                            if (replaceElement != null
-                                    && !replaceElement.getName().equals("replace")) {
+                            final boolean retracted =
+                                    replaceElement != null
+                                            && !replaceElement.getName().equals("replace");
+                            if (retracted) {
                                 retractLocally(
                                         replacedMessage, replaceElement, replacementId, uuid);
                                 mXmppConnectionService.updateMessage(
@@ -2968,6 +2976,10 @@ public class MessageParser extends AbstractParser
                                     isTypeGroupChat,
                                     packet);
                             mXmppConnectionService.updateMessage(replacedMessage, uuid);
+                            if (retracted) {
+                                // after the write, so the index rewrite sees it
+                                mXmppConnectionService.noteContentRemoved();
+                            }
                             if (mXmppConnectionService.confirmMessages()
                                     && replacedMessage.getStatus() == Message.STATUS_RECEIVED
                                     && (replacedMessage.trusted()
@@ -3059,6 +3071,7 @@ public class MessageParser extends AbstractParser
                                     pendingRetraction.retraction.getRemoteMsgId(),
                                     pendingRetraction.retraction.getServerMsgId());
                             mXmppConnectionService.updateMessage(duplicate, duplicate.getUuid());
+                            mXmppConnectionService.noteContentRemoved();
                             mXmppConnectionService.getNotificationService().markRetracted(duplicate);
                         }
                         mXmppConnectionService.getNotificationService().updateNotification();
@@ -3085,11 +3098,18 @@ public class MessageParser extends AbstractParser
                 message.addPayload(pendingRetraction.element);
                 message.setDeleted(true);
                 message.setRetractId(pendingRetraction.id);
+                // replies that came first carry a copy
+                mXmppConnectionService.detachRepliesFrom(message, null);
                 // its extra files (multi-file message) are retracted too: never stored, never
                 // downloaded (storeAndDownloadAttachments below would keep their URL and key)
                 for (final Message attachment : new ArrayList<>(message.getAttachments())) {
                     message.removeAttachment(attachment);
                 }
+            }
+
+            // a reply to an already retracted message keeps no copy of it
+            if (message.getInReplyTo() != null && message.getInReplyTo().isRetracted()) {
+                message.stripReplyFallback();
             }
 
             if (query != null

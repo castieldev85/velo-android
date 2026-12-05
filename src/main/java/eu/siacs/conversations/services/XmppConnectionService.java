@@ -2464,7 +2464,18 @@ public class XmppConnectionService extends Service {
                                     : Config.PING_TIMEOUT * 1000;
                     long pingTimeoutIn = (lastSent + pingTimeout) - SystemClock.elapsedRealtime();
                     if (lastSent > lastReceived) {
-                        if (pingTimeoutIn < 0) {
+                        if (pingTimeoutIn < 0
+                                && account.getXmppConnection().isUploadInProgress(pingTimeout)) {
+                            // The ping is queued behind a large stanza (e.g. the OMEMO2 bundle)
+                            // that a throttling server is still reading. Reconnecting here would
+                            // only make stream management resend the whole upload. A dead
+                            // connection stops accepting data, so this cannot defer forever.
+                            Log.d(
+                                    Config.LOGTAG,
+                                    account.getJid().asBareJid()
+                                            + ": ping timeout deferred — still uploading");
+                            this.scheduleWakeUpCall((long) pingTimeout, requestCode);
+                        } else if (pingTimeoutIn < 0) {
                             Log.d(Config.LOGTAG, account.getJid().asBareJid() + ": ping timeout");
                             this.reconnectAccount(account, true, interactive);
                         } else {
@@ -2827,13 +2838,29 @@ public class XmppConnectionService extends Service {
         if (due == 0 || due > now) {
             return;
         }
-        backend.optimizeSearchIndex();
+        // cleared first: a removal noted during the rewrite sets it again
         getPreferences()
                 .edit()
                 .putBoolean(SEARCH_INDEX_OPTIMIZE_DUE, false)
                 .putLong(SEARCH_INDEX_OPTIMIZED_AT, now)
                 .apply();
+        if (!backend.optimizeSearchIndex()) {
+            noteMessagesWiped(1);
+            return;
+        }
         Log.d(Config.LOGTAG, "rewrote the search index without the words of wiped messages");
+    }
+
+    /**
+     * Text was removed (retraction, deletion): schedules the search-index rewrite. Call after the
+     * DB write. (monocles ddcf34b606)
+     */
+    public void noteContentRemoved() {
+        if (getPreferences().getBoolean(SEARCH_INDEX_OPTIMIZE_DUE, false)) {
+            return; // already scheduled
+        }
+        noteMessagesWiped(1);
+        scheduleNextExpiry();
     }
 
     public void scheduleNextExpiry() {
@@ -7368,7 +7395,78 @@ public class XmppConnectionService extends Service {
         }
         databaseBackend.deleteMessage(message.getUuid());
         ((Conversation) message.getConversation()).remove(message);
+        noteContentRemoved();
         updateConversationUi();
+    }
+
+    /**
+     * After a retraction: loaded replies point at {@code parent} (placeholder quote), and every
+     * reply's XEP-0461 fallback copy is stripped. (monocles ddcf34b606)
+     */
+    public void detachRepliesFrom(final Message parent, @Nullable final String previousUuid) {
+        if (!(parent.getConversation() instanceof Conversation conversation)) return;
+        // loaded copies may still carry the uuid before a correction
+        final Set<String> uuids = new HashSet<>();
+        uuids.add(parent.getUuid());
+        if (previousUuid != null) uuids.add(previousUuid);
+        // as in Message.replyId: in a group chat only the room's id
+        final Set<String> ids = new HashSet<>();
+        if (conversation.getMode() == Conversation.MODE_MULTI && !parent.isPrivateMessage()) {
+            if (parent.getServerMsgId() != null) ids.add(parent.getServerMsgId());
+        } else {
+            ids.addAll(uuids);
+            if (parent.getRemoteMsgId() != null) ids.add(parent.getRemoteMsgId());
+            if (parent.getServerMsgId() != null) ids.add(parent.getServerMsgId());
+        }
+        // main thread: renderers read payloads unlocked, and no caller lock is held here
+        mMainHandler.post(
+                () -> {
+                    final List<Message> changed =
+                            detachLoadedReplies(conversation, parent, uuids, ids);
+                    mDatabaseWriterExecutor.execute(
+                            () -> {
+                                for (final Message reply : changed) {
+                                    databaseBackend.updateMessage(reply, true);
+                                }
+                                // all stored replies (already stripped ones are unchanged)
+                                for (final Message reply :
+                                        databaseBackend.findRepliesTo(conversation, ids)) {
+                                    if (reply.stripReplyFallback()) {
+                                        databaseBackend.updateMessage(reply, true);
+                                    }
+                                }
+                                // copies loaded during the DB pass: strip and write them in full
+                                mMainHandler.post(
+                                        () -> {
+                                            final List<Message> late =
+                                                    detachLoadedReplies(
+                                                            conversation, parent, uuids, ids);
+                                            if (late.isEmpty()) return;
+                                            mDatabaseWriterExecutor.execute(
+                                                    () -> {
+                                                        for (final Message reply : late) {
+                                                            databaseBackend.updateMessage(
+                                                                    reply, true);
+                                                        }
+                                                    });
+                                        });
+                            });
+                });
+    }
+
+    /** Main thread: re-points and strips loaded replies; returns those to write. */
+    private List<Message> detachLoadedReplies(
+            final Conversation conversation,
+            final Message parent,
+            final Set<String> uuids,
+            final Set<String> ids) {
+        final List<Message> changed = new ArrayList<>();
+        for (final Message reply : conversation.findLoadedRepliesTo(parent, uuids, ids)) {
+            reply.setInReplyTo(parent);
+            if (reply.stripReplyFallback()) changed.add(reply);
+        }
+        updateConversationUi();
+        return changed;
     }
 
     public void deleteFileIfUnused(Message message) {

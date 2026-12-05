@@ -3438,6 +3438,17 @@ public class XmppConnection implements Runnable {
         return this.lastPacketReceived;
     }
 
+    /**
+     * Whether this connection is still busy writing queued stanzas and the server accepted data
+     * within the last {@code withinMs} milliseconds. A ping queued behind a large stanza cannot be
+     * answered before the stanza is through, so a missing pong does not mean the connection is
+     * dead while this is true.
+     */
+    public boolean isUploadInProgress(final long withinMs) {
+        final TagWriter writer = this.tagWriter;
+        return writer != null && writer.isMakingWriteProgress(withinMs);
+    }
+
     public void sendActive() {
         this.sendPacket(new Active());
     }

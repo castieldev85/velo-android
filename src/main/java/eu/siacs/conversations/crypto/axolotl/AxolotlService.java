@@ -11,7 +11,7 @@ import android.util.Pair;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-
+import androidx.annotation.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -98,6 +98,15 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
     public static final String LOGPREFIX = "AxolotlService";
 
     private static final int NUM_KEYS_TO_PUBLISH = 100;
+    // One-time ML-KEM-1024 prekeys in the OMEMO2 bundle. Kept well below the EC count because
+    // each one is ~2.2 KB on the wire and PEP has no per-key consumption: every peer that fetches
+    // the bundle downloads the whole node, and every top-up re-uploads all of it (100 keys made a
+    // ~230 KB stanza that stalled connects on servers throttling client input). The count does not
+    // change the cryptography — each key is still used once and deleted, and the transcript
+    // signature still binds the complete published set. What limits failed handshakes (two
+    // initiators picking the same key before we republish) is the refill ratio, see
+    // MIN_KEM_PREKEYS.
+    private static final int NUM_KEM_KEYS_TO_PUBLISH = 32;
 
     /**
      * Most devices we accept from one JID's published OMEMO device list, either stack.
@@ -220,10 +229,12 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
     // Lazily created when the global legacy-OMEMO flag is enabled. Kept null
     // otherwise so the old-libsignal stack contributes nothing at runtime when
     // the user hasn't opted in.
-    private volatile eu.siacs.conversations.crypto.axolotl.legacy.LegacyAxolotlBackend legacyBackend = null;
-    // Set when a server-side check finds our OMEMO2 bundle node missing/empty so
-    // the next publishBundlesIfNeeded() forces a republish even if the local KEM
-    // store is non-empty (e.g. a previous publish IQ failed). See Fix 1.
+    private volatile eu.siacs.conversations.crypto.axolotl.legacy.LegacyAxolotlBackend
+            legacyBackend = null;
+    // Set when the OMEMO2 own key material was re-keyed (separate-identity migration)
+    // so the next publishBundlesIfNeeded() forces a republish even if the server node
+    // still looks complete. A server node without KEM material is detected directly in
+    // publishBundlesIfNeeded() (omemo2NodeHasKemMaterial).
     private volatile boolean forceOmemo2BundleRepublish = false;
     private final FetchStatusMap fetchStatusMap;
     // Bundle-fetch outcome per (JID, device id) for the LEGACY stack. A device
@@ -282,6 +293,11 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
     // it via the correct stack instead of always falling back to the legacy one.
     private final Map<SignalProtocolAddress, Boolean> postponedHealing = new HashMap<>();
     private final AtomicBoolean changeAccessMode = new AtomicBoolean(false);
+    // Own-device-id collision check (OwnDeviceIdCheck): one at a time; publishes requested while
+    // it runs are merged and replayed once it has confirmed or replaced the id.
+    private final AtomicBoolean deviceIdCheckRunning = new AtomicBoolean(false);
+    private boolean deferredPublishAnnounce = false;
+    private boolean deferredPublishWipe = false;
 
     public AxolotlService(Account account, XmppConnectionService connectionService) {
         if (account == null || connectionService == null) {
@@ -346,7 +362,7 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
             // cleared it except reconnectAccount()'s disabled/no-internet branch, which an
             // account that keeps reconnecting successfully never reaches. That silently
             // vetoed publishBundlesIfNeeded(), publishOwnDeviceIdIfNeeded() (the legacy
-            // XEP-0384 v0.3 device-list announce), verifyOmemo2BundlePublished(), and
+            // XEP-0384 v0.3 device-list announce), the OMEMO2 KEM-material check, and
             // avatar republication for the remaining life of the account, with no
             // user-visible symptom beyond peers on the un-announced stack silently
             // failing to decrypt. A freshly negotiated stream is exactly the point at
@@ -355,67 +371,52 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
             // problem is still there, so this does not paper over a genuinely broken PEP,
             // it only stops one bad response from being treated as permanent.
             resetBrokenness();
+            // One fetch, at most one publish: publishBundlesIfNeeded() also checks the server
+            // node for KEM material (see omemo2NodeHasKemMaterial).
             publishBundlesIfNeeded(true, false);
-            verifyOmemo2BundlePublished();
         } else {
             Log.d(Config.LOGTAG, account.getJid().asBareJid() + ": skipping OMEMO initialization");
         }
     }
 
     /**
-     * Independently confirm that our OMEMO2 bundle on the server (PEP node
-     * {@code Namespace.OMEMO2_BUNDLES}) actually carries KEM material. {@link
-     * #publishBundlesIfNeeded(boolean, boolean)} reconciles against the same
-     * node, but {@link IqParser#omemo2Bundle} only compares the EC portion of
-     * the bundle (ik, spk/spks, one-time prekeys) and the KEM checks in {@link
-     * #publishOmemo2BundlesIfNeeded} inspect the local store, not the server.
-     * A node that kept a valid EC bundle but lost its KEM elements — a publish
-     * IQ that failed after local key generation, or server-side node damage —
-     * would therefore pass reconciliation, and peers fetching it could not
-     * establish a post-quantum session. If the node is absent, carries no
-     * bundle, or carries no KEM material, force a republish (independent of
-     * the local KEM-prekey count).
+     * Whether a fetch of our own OMEMO2 bundle node (PEP node {@code Namespace.OMEMO2_BUNDLES})
+     * shows KEM material on the server: a signed KEM prekey with its signature, or at least one
+     * one-time KEM prekey. {@link IqParser#omemo2Bundle} only compares the EC portion of the bundle
+     * (ik, spk/spks, one-time prekeys) and the other KEM checks in {@link
+     * #publishBundlesIfNeeded(boolean, boolean)} inspect the local store, not the server. A node that
+     * kept a valid EC bundle but lost its KEM elements — a publish IQ that failed after local key
+     * generation, or server-side node damage — would otherwise pass reconciliation, and peers
+     * fetching it could not establish a post-quantum session.
+     *
+     * <p>This used to be a separate fetch sent alongside publishBundlesIfNeeded() on every connect.
+     * That fetch raced the publish: it read the node before the first publish had landed, saw it
+     * empty and forced a second full bundle publish (~230 KB with the KEM prekeys), which on servers
+     * that throttle client input kept the connection busy for minutes. The check now runs on the
+     * reconciliation fetch itself.
      */
-    private void verifyOmemo2BundlePublished() {
-        if (pepBroken) return;
-        final Iq fetch = mXmppConnectionService.getIqGenerator()
-                .retrieveOmemo2BundlesForDevice(account.getJid().asBareJid(), getOwnDeviceId());
-        mXmppConnectionService.sendIqPacket(account, fetch, response -> {
-            if (response.getType() == Iq.Type.TIMEOUT) {
-                return; // transient; try again on next connect
-            }
-            boolean needsRepublish;
+    @VisibleForTesting
+    static boolean omemo2NodeHasKemMaterial(final Iq response) {
             if (response.getType() != Iq.Type.RESULT) {
-                // item-not-found (or other error): the node is not usable.
-                needsRepublish = true;
-            } else {
+            return false;
+        }
                 final Element item = IqParser.getItem(response);
                 final Element bundle = item == null ? null : item.findChild("bundle", Namespace.OMEMO2);
                 if (bundle == null) {
-                    needsRepublish = true;
-                } else {
-                    final boolean hasSignedKem = bundle.findChild("kem-spk") != null
-                            && bundle.findChildContent("kem-spks") != null;
-                    boolean hasOneTimeKem = false;
+            return false;
+        }
+        if (bundle.findChild("kem-spk") != null && bundle.findChildContent("kem-spks") != null) {
+            return true;
+        }
                     final Element kemPrekeys = bundle.findChild("kem-prekeys");
                     if (kemPrekeys != null) {
                         for (final Element c : kemPrekeys.getChildren()) {
                             if ("kem-pk".equals(c.getName())) {
-                                hasOneTimeKem = true;
-                                break;
+                    return true;
                             }
                         }
                     }
-                    needsRepublish = !hasSignedKem && !hasOneTimeKem;
-                }
-            }
-            if (needsRepublish) {
-                Log.w(Config.LOGTAG, getLogprefix(account)
-                        + "OMEMO2 bundle node missing/empty on server — forcing republish.");
-                forceOmemo2BundleRepublish = true;
-                publishBundlesIfNeeded(false, false);
-            }
-        });
+        return false;
     }
 
     // Velo: set by the panic PIN. Our own list comes back without us, and the code that repairs that
@@ -1554,6 +1555,11 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
     }
 
     private void publishOwnDeviceId(final Set<Integer> deviceIds) {
+        // Before the empty-PEP counter below: refusals while the id is pending must not count
+        // as failed publishes and latch pepBroken.
+        if (ownDeviceIdPending("legacy device list")) {
+            return;
+        }
         final Set<Integer> deviceIdsCopy = new HashSet<>(deviceIds);
         Log.d(Config.LOGTAG, AxolotlService.getLogprefix(account) + "publishing own device ids");
         if (deviceIdsCopy.isEmpty()) {
@@ -1576,7 +1582,11 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
         publishDeviceIdsAndRefineAccessModel(ids, true);
     }
 
-    private void publishDeviceIdsAndRefineAccessModel(final Set<Integer> ids, final boolean firstAttempt) {
+    private void publishDeviceIdsAndRefineAccessModel(
+            final Set<Integer> ids, final boolean firstAttempt) {
+        if (ownDeviceIdPending("legacy device list")) {
+            return;
+        }
         final XmppConnection connection = account.getXmppConnection();
         if (connection == null) {
             return;
@@ -1622,6 +1632,9 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
                                                    final Set<PreKeyRecord> preKeyRecords,
                                                    final boolean announceAfter,
                                                    final boolean wipe) {
+        if (ownDeviceIdPending("device verification")) {
+            return;
+        }
         try {
             IdentityKey axolotlPublicKey = axolotlStore.getIdentityKeyPair().getPublicKey();
             PrivateKey x509PrivateKey = KeyChain.getPrivateKey(mXmppConnectionService, account.getPrivateKeyAlias());
@@ -1679,6 +1692,10 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
         }
         final XmppConnection connection = account.getXmppConnection();
         if (connection == null) {
+            return;
+        }
+        if (axolotlStore.isDeviceIdPending()) {
+            checkOwnDeviceIdThenPublish(announce, wipe);
             return;
         }
 
@@ -1814,7 +1831,23 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
                     changed = true;
                 }
                 int liveKemPreKeys = 0;
-                for (final IqParser.KemBundleKey kem : IqParser.omemo2KemPreKeys(response)) {
+                        final List<IqParser.KemBundleKey> serverKemPreKeys =
+                                IqParser.omemo2KemPreKeys(response);
+                        setPublishedKemPreKeyIds(serverKemPreKeys.stream().map(k -> k.id));
+                        if (serverKemPreKeys.size() > NUM_KEM_KEYS_TO_PUBLISH) {
+                            // Published by an older build (100 KEM prekeys, ~230 KB node).
+                            // Shrink it once; the keys left out stay in the local store for
+                            // the grace period, so in-flight handshakes still complete.
+                            Log.i(
+                                    Config.LOGTAG,
+                                    AxolotlService.getLogprefix(account)
+                                            + "OMEMO2 bundle carries "
+                                            + serverKemPreKeys.size()
+                                            + " one-time KEM prekeys — republishing with "
+                                            + NUM_KEM_KEYS_TO_PUBLISH);
+                            changed = true;
+                        }
+                        for (final IqParser.KemBundleKey kem : serverKemPreKeys) {
                     if (axolotlStore.containsKyberPreKey(kem.id)
                             && !mXmppConnectionService.databaseBackend.isKyberPreKeyLastResort(account, kem.id)) {
                         liveKemPreKeys++;
@@ -1827,13 +1860,28 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
                     changed = true;
                 }
 
+                        // The EC reconciliation above can't see a node that lost its KEM
+                        // elements; check the server copy directly.
+                        if (!omemo2NodeHasKemMaterial(response)) {
+                            Log.i(
+                                    Config.LOGTAG,
+                                    AxolotlService.getLogprefix(account)
+                                            + "OMEMO2 bundle node has no KEM material on server —"
+                                            + " republishing OMEMO2 bundle.");
+                            changed = true;
+                        }
+
                 // Post-migration safeguard: no local KEM prekeys at all, or a
-                // server-side check found the OMEMO2 node missing/empty (see
-                // verifyOmemo2BundlePublished) — force a publish.
-                if (axolotlStore.getKyberOneTimePreKeyCount() == 0 || forceOmemo2BundleRepublish) {
-                    Log.i(Config.LOGTAG, AxolotlService.getLogprefix(account)
-                            + "OMEMO2 bundle needs (re)publishing (no local KEM prekeys"
-                            + " or server node missing) — forcing OMEMO2 bundle publish.");
+                        // forced re-key (migrateToSeparateOmemo2IdentityIfNeeded) — force a
+                        // publish.
+                        if (axolotlStore.getKyberOneTimePreKeyCount() == 0
+                                || forceOmemo2BundleRepublish) {
+                            Log.i(
+                                    Config.LOGTAG,
+                                    AxolotlService.getLogprefix(account)
+                                            + "OMEMO2 bundle needs (re)publishing (no local KEM"
+                                            + " prekeys or server node missing) — forcing OMEMO2"
+                                            + " bundle publish.");
                     changed = true;
                     forceOmemo2BundleRepublish = false;
                 }
@@ -1865,7 +1913,167 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
         });
     }
 
-    private void publishDeviceBundle(SignedPreKeyRecord signedPreKeyRecord,
+    /**
+     * True (and logged) while the own device id is still unchecked: nothing may be published under
+     * it yet. Every low-level publish of our device id or bundles asks this first, so no path —
+     * device-list notifications, purges, the legacy opt-in, verification — can announce an id that
+     * another device of the account already uses. {@link #publishBundlesIfNeeded} runs the check
+     * and then publishes.
+     */
+    private boolean ownDeviceIdPending(final String what) {
+        if (!axolotlStore.isDeviceIdPending()) {
+            return false;
+        }
+        Log.d(
+                Config.LOGTAG,
+                getLogprefix(account)
+                        + "not publishing "
+                        + what
+                        + ": own device id "
+                        + getOwnDeviceId()
+                        + " is not yet checked for collisions");
+        return true;
+    }
+
+    /**
+     * Collision check for a freshly generated own device id, before anything is published under
+     * it. Fetches both own device lists (legacy and OMEMO2: a device on either stack would clash),
+     * then confirms the id or switches to a free one, and only then publishes. A list that cannot
+     * be fetched (timeout, error other than item-not-found) aborts without publishing; the id
+     * stays pending and the check runs again on the next connect.
+     */
+    private void checkOwnDeviceIdThenPublish(final boolean announce, final boolean wipe) {
+        synchronized (deviceIdCheckRunning) {
+            deferredPublishAnnounce |= announce;
+            deferredPublishWipe |= wipe;
+            if (!deviceIdCheckRunning.compareAndSet(false, true)) {
+                return; // the running check publishes with the merged flags
+            }
+        }
+        final Jid own = account.getJid().asBareJid();
+        final Iq legacyRequest = mXmppConnectionService.getIqGenerator().retrieveDeviceIds(own);
+        mXmppConnectionService.sendIqPacket(
+                account,
+                legacyRequest,
+                legacyResponse -> {
+                    final Set<Integer> legacyIds;
+                    try {
+                        legacyIds = ownDeviceListOrNull(legacyResponse, false);
+                    } catch (final RuntimeException e) {
+                        Log.w(Config.LOGTAG, getLogprefix(account) + "own device id check failed", e);
+                        finishOwnDeviceIdCheck(false);
+                        return;
+                    }
+                    if (legacyIds == null) {
+                        finishOwnDeviceIdCheck(false);
+                        return;
+                    }
+                    final Iq omemo2Request =
+                            mXmppConnectionService.getIqGenerator().retrieveOmemo2DeviceIds(own);
+                    mXmppConnectionService.sendIqPacket(
+                            account,
+                            omemo2Request,
+                            omemo2Response -> {
+                                // Always release the latch, even if resolving throws: a stuck
+                                // latch would block every publish until the app restarts.
+                                boolean resolved = false;
+                                try {
+                                    resolved = resolveOwnDeviceId(legacyIds, omemo2Response);
+                                } catch (final RuntimeException e) {
+                                    Log.w(
+                                            Config.LOGTAG,
+                                            getLogprefix(account) + "own device id check failed",
+                                            e);
+                                }
+                                finishOwnDeviceIdCheck(resolved);
+                            });
+                });
+    }
+
+    /**
+     * Confirms the pending own device id, or switches to a free one, given both own device lists.
+     * False (id stays pending, nothing published) if the OMEMO2 list could not be read.
+     */
+    private boolean resolveOwnDeviceId(final Set<Integer> legacyIds, final Iq omemo2Response) {
+        final Set<Integer> omemo2Ids = ownDeviceListOrNull(omemo2Response, true);
+        if (omemo2Ids == null) {
+            return false;
+        }
+        final int current = getOwnDeviceId();
+        final OwnDeviceIdCheck.Result result =
+                OwnDeviceIdCheck.resolve(
+                        current, legacyIds, omemo2Ids, new java.security.SecureRandom());
+        if (result.replaced) {
+            Log.w(
+                    Config.LOGTAG,
+                    getLogprefix(account)
+                            + "own device id "
+                            + current
+                            + " is already used by another device of this account; switching to "
+                            + result.deviceId);
+            axolotlStore.replaceDeviceId(result.deviceId);
+        } else {
+            Log.d(
+                    Config.LOGTAG,
+                    getLogprefix(account) + "own device id " + current + " is not in use, confirmed");
+            axolotlStore.confirmDeviceId();
+        }
+        return true;
+    }
+
+    /**
+     * The own device list from a fetch, or null if it can not be trusted to be complete. A missing
+     * node is a genuinely empty list; any other failure must not be read as "no devices".
+     */
+    private Set<Integer> ownDeviceListOrNull(final Iq response, final boolean omemo2) {
+        final String stack = omemo2 ? "OMEMO2" : "legacy";
+        if (response.getType() == Iq.Type.RESULT) {
+            final Element item = IqParser.getItem(response);
+            final Set<Integer> ids =
+                    omemo2 ? IqParser.omemo2DeviceIds(item) : IqParser.deviceIds(item);
+            if (ids.size() >= MAX_DEVICES_PER_JID) {
+                // The parser stops at the cap: an id past it would go unseen.
+                Log.w(
+                        Config.LOGTAG,
+                        getLogprefix(account)
+                                + "own "
+                                + stack
+                                + " device list is at the cap; cannot check the own device id");
+                return null;
+            }
+            return ids;
+        }
+        if (IqParser.isItemNotFound(response)) {
+            return java.util.Collections.emptySet();
+        }
+        Log.w(
+                Config.LOGTAG,
+                getLogprefix(account)
+                        + "could not fetch own "
+                        + stack
+                        + " device list ("
+                        + response.getType()
+                        + "); own device id stays unchecked, not publishing");
+        return null;
+    }
+
+    private void finishOwnDeviceIdCheck(final boolean publish) {
+        final boolean announce;
+        final boolean wipe;
+        synchronized (deviceIdCheckRunning) {
+            announce = deferredPublishAnnounce;
+            wipe = deferredPublishWipe;
+            deferredPublishAnnounce = false;
+            deferredPublishWipe = false;
+            deviceIdCheckRunning.set(false);
+        }
+        if (publish) {
+            publishBundlesIfNeeded(announce, wipe);
+        }
+    }
+
+    private void publishDeviceBundle(
+            SignedPreKeyRecord signedPreKeyRecord,
                                      Set<PreKeyRecord> preKeyRecords,
                                      final boolean announceAfter,
                                      final boolean wipe) {
@@ -1930,6 +2138,9 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
     }
 
     private void publishLegacyBundleIfNeeded(final boolean firstAttempt) {
+        if (ownDeviceIdPending("legacy bundle")) {
+            return;
+        }
         final var legacy = getLegacyBackend();
         if (legacy == null) return; // feature disabled
         final XmppConnection connection = account.getXmppConnection();
@@ -4555,8 +4766,8 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
         // shortfall up to the published batch size.
         final List<KyberPreKeyRecord> kyberPreKeyRecords =
                 mXmppConnectionService.databaseBackend.loadKyberOneTimePreKeys(
-                        account, NUM_KEYS_TO_PUBLISH);
-        final int shortfall = NUM_KEYS_TO_PUBLISH - kyberPreKeyRecords.size();
+                        account, NUM_KEM_KEYS_TO_PUBLISH);
+        final int shortfall = NUM_KEM_KEYS_TO_PUBLISH - kyberPreKeyRecords.size();
         if (shortfall > 0) {
             final int startKemId = axolotlStore.getCurrentKemPreKeyId() + 1;
             for (int i = 0; i < shortfall; i++) {
@@ -4570,6 +4781,7 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
                     + (kyberPreKeyRecords.size() - shortfall) + ")");
         }
 
+        setPublishedKemPreKeyIds(kyberPreKeyRecords.stream().map(KyberPreKeyRecord::getId));
         pruneStaleKyberPreKeys(kyberPreKeyRecords, kyberSignedPreKeyRecord);
         publishOmemo2Bundle(signedPreKeyRecord, preKeyRecords, kyberSignedPreKeyRecord, kyberPreKeyRecords, true);
     }
@@ -4608,10 +4820,25 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
         mXmppConnectionService.databaseBackend.pruneOrphanedKyberLastResortSessions(account);
     }
 
-    // Republish when fewer than half of the published one-time KEM prekeys remain.
-    // Below this threshold new sessions fall back to the signed (last-resort) KEM
-    // prekey, which gives weaker forward secrecy for the handshake itself.
-    private static final int MIN_KEM_PREKEYS = NUM_KEYS_TO_PUBLISH / 2;
+    // Republish once a quarter of the published one-time KEM prekeys have been consumed.
+    // Peers pick a random key from the published list and PEP does not remove used ones,
+    // so until we republish, an initiator has a (used / published) chance of picking an
+    // already-consumed key and failing the handshake. Topping up at 25 % used keeps that
+    // chance at or below 25 %, independent of the batch size.
+    private static final int MIN_KEM_PREKEYS = NUM_KEM_KEYS_TO_PUBLISH * 3 / 4;
+
+    // Ids of the one-time KEM prekeys currently published (last publish, or as seen on the
+    // server at the last reconciliation). The local store also keeps superseded, unpublished
+    // keys for a grace period (pruneStaleKyberPreKeys), so counting the whole store would
+    // overstate the published stock and suppress top-ups. Empty = unknown (fresh start).
+    private final Set<Integer> publishedKemPreKeyIds = new HashSet<>();
+
+    private void setPublishedKemPreKeyIds(final java.util.stream.Stream<Integer> ids) {
+        synchronized (publishedKemPreKeyIds) {
+            publishedKemPreKeyIds.clear();
+            ids.forEach(publishedKemPreKeyIds::add);
+        }
+    }
 
     /**
      * Mirror of {@link #replenishKyberPreKeysIfNeeded()} for the legacy v0.3
@@ -4631,9 +4858,26 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
 
     /** Republish the OMEMO2 bundle with a fresh batch of one-time KEM prekeys if stock is low. */
     private void replenishKyberPreKeysIfNeeded() {
-        if (axolotlStore.getKyberOneTimePreKeyCount() >= MIN_KEM_PREKEYS) return;
-        Log.i(Config.LOGTAG, getLogprefix(account)
-                + "KEM prekey stock low — republishing OMEMO2 bundle");
+        final List<Integer> published;
+        synchronized (publishedKemPreKeyIds) {
+            published = new ArrayList<>(publishedKemPreKeyIds);
+        }
+        final int live;
+        if (published.isEmpty()) {
+            // Unknown published set: the reconciliation on the next connect counts against
+            // the server node; until then use the (possibly overstated) local count.
+            live = axolotlStore.getKyberOneTimePreKeyCount();
+        } else {
+            int n = 0;
+            for (final int id : published) {
+                if (axolotlStore.containsKyberPreKey(id)) n++;
+            }
+            live = n;
+        }
+        if (live >= MIN_KEM_PREKEYS) return;
+        Log.i(
+                Config.LOGTAG,
+                getLogprefix(account) + "KEM prekey stock low — republishing OMEMO2 bundle");
         publishBundlesIfNeeded(false, false);
     }
 
@@ -4700,6 +4944,9 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
                                      final KyberPreKeyRecord kyberSignedPreKeyRecord,
                                      final List<KyberPreKeyRecord> kyberPreKeyRecords,
                                      final boolean firstAttempt) {
+        if (ownDeviceIdPending("OMEMO2 bundle")) {
+            return;
+        }
         final XmppConnection connection = account.getXmppConnection();
         if (connection == null) {
             return;
@@ -4768,6 +5015,9 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
         if (forgotten) {
             return;
         }
+        if (ownDeviceIdPending("OMEMO2 device list")) {
+            return;
+        }
         final XmppConnection connection = account.getXmppConnection();
         if (connection == null) {
             return;
@@ -4833,6 +5083,9 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
 
     /** @param published runs once the server has accepted the list (not after a failure) */
     private void publishOmemo2DeviceIds(final Set<Integer> ids, @Nullable final Runnable published) {
+        if (ownDeviceIdPending("OMEMO2 device list")) {
+            return;
+        }
         final XmppConnection connection = account.getXmppConnection();
         if (connection == null) {
             return;
