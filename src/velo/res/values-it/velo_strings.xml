@@ -242,7 +242,7 @@
     <!-- Velo 0.38: window with the news after an update (rewrite velo_whats_new_text for every release) -->
     <string name="velo_whats_new_title">Novità di Velo %s</string>
     <string name="velo_whats_new_ok">Ho capito</string>
-    <string name="velo_whats_new_text">Velo 0.60.0: correzioni di sicurezza e affidabilità.\n• Primo collegamento più veloce: le chiavi di cifratura mandate al server ora pesano circa un terzo, così un account nuovo o una rete lenta si collega in secondi e non in minuti.\n• Ogni telefono ha un numero di identità più lungo, controllato prima di usarlo: due telefoni dello stesso account non possono più scontrarsi.\n• Libreria di cifratura aggiornata, con controlli più severi sulle chiavi post-quantistiche ricevute.\n• Quando un messaggio viene eliminato, le risposte mostrano \"Messaggio eliminato\" e il suo testo sparisce anche dalle risposte e dalla ricerca.</string>
+    <string name="velo_whats_new_text">Velo 0.61.0: un inizio più facile e una cifratura più robusta.\n• Creare un account ora mostra ogni passo e i secondi che passano: Tor, server, controllo anti-robot. Se la rete blocca Tor, Velo lo dice e propone Riprova.\n• Passare a un telefono nuovo: il codice da scrivere a mano è più corto e diviso a gruppi di quattro, e un contatore dice quanta parte della chiave hai scritto.\n• Cifratura: una chat con le chiavi in conflitto si ripara da sola, e Velo non risponde più ai messaggi cifrati di sconosciuti o con chiavi rovinate.\n• Corretto un crash con le immagini senza estensione.</string>
     <!-- Velo 0.41: remote wipe from Manage users -->
     <string name="velo_admin_action_remove_wipe">Togli e cancella dal telefono</string>
     <string name="velo_admin_action_wipe_phone">Cancella solo il telefono</string>

@@ -65,7 +65,6 @@ import static eu.siacs.conversations.AppSettings.SEND_CRASH_REPORTS;
 import static eu.siacs.conversations.AppSettings.USE_INTERNAL_SECURE_STORAGE;
 import static eu.siacs.conversations.utils.PermissionUtils.allGranted;
 import static eu.siacs.conversations.utils.PermissionUtils.writeGranted;
-import static eu.siacs.conversations.xml.Namespace.CHAT_STATES;
 
 public class WelcomeActivity extends XmppActivity implements XmppConnectionService.OnAccountCreated, XmppConnectionService.OnAccountUpdate, KeyChainAliasCallback {
 
@@ -343,7 +342,7 @@ public class WelcomeActivity extends XmppActivity implements XmppConnectionServi
         this.binding.allowScreenshots.setChecked(preferences.getBoolean(ALLOW_SCREENSHOTS, getResources().getBoolean(R.bool.allow_screenshots)));
         this.binding.showLinks.setChecked(preferences.getBoolean(SHOW_LINK_PREVIEWS, getResources().getBoolean(R.bool.show_link_previews)));
         this.binding.showMappreview.setChecked(preferences.getBoolean(SHOW_MAPS_INSIDE, getResources().getBoolean(R.bool.show_maps_inside)));
-        this.binding.chatStates.setChecked(preferences.getBoolean(CHAT_STATES, getResources().getBoolean(R.bool.chat_states)));
+        this.binding.chatStates.setChecked(preferences.getBoolean("chat_states", getResources().getBoolean(R.bool.chat_states)));
         this.binding.confirmMessages.setChecked(preferences.getBoolean(CONFIRM_MESSAGES, getResources().getBoolean(R.bool.confirm_messages)));
         this.binding.lastSeen.setChecked(preferences.getBoolean(BROADCAST_LAST_ACTIVITY, getResources().getBoolean(R.bool.last_activity)));
         this.binding.blindTrust.setChecked(preferences.getBoolean(BLIND_TRUST_BEFORE_VERIFICATION, getResources().getBoolean(R.bool.btbv)));
@@ -555,7 +554,7 @@ public class WelcomeActivity extends XmppActivity implements XmppConnectionServi
         preferences.edit().putBoolean(ALLOW_SCREENSHOTS, this.binding.allowScreenshots.isChecked()).apply();
         preferences.edit().putBoolean(SHOW_LINK_PREVIEWS, this.binding.showLinks.isChecked()).apply();
         preferences.edit().putBoolean(SHOW_MAPS_INSIDE, this.binding.showMappreview.isChecked()).apply();
-        preferences.edit().putBoolean(CHAT_STATES, this.binding.chatStates.isChecked()).apply();
+        preferences.edit().putBoolean("chat_states", /* Velo: era Namespace.CHAT_STATES, chiave sbagliata */ this.binding.chatStates.isChecked()).apply();
         preferences.edit().putBoolean(CONFIRM_MESSAGES, this.binding.confirmMessages.isChecked()).apply();
         preferences.edit().putBoolean(BROADCAST_LAST_ACTIVITY, this.binding.lastSeen.isChecked()).apply();
         preferences.edit().putBoolean(BLIND_TRUST_BEFORE_VERIFICATION, this.binding.blindTrust.isChecked()).apply();

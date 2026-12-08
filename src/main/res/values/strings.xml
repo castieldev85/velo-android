@@ -750,6 +750,7 @@
     <string name="pref_dynamic_colors_summary">System colors (Material You)</string>
     <string name="not_encrypted_for_this_device">Message was not encrypted for this device.</string>
     <string name="omemo2_decryption_failed">Failed to decrypt PQ OMEMO2 message.</string>
+    <string name="encrypted_message_not_private_room">Encrypted message not decrypted: this group chat is not private.</string>
     <string name="legacy_omemo_decryption_failed">Failed to decrypt legacy OMEMO message.</string>
     <string name="no_pq_omemo2_keys_for_contact">This contact has no usable PQ OMEMO2 keys yet — they may be on an older version. Ask them to update. Your message was not sent.</string>
     <string name="no_omemo_keys_for_contact">Could not fetch encryption keys for this contact. Your message was not sent.</string>

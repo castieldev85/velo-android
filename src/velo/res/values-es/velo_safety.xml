@@ -18,6 +18,9 @@
     <string name="velo_transfer_scan">Escanear el código</string>
     <string name="velo_transfer_start">Empezar</string>
     <string name="velo_transfer_bad_code">Este código no es válido.</string>
+    <!-- Velo 0.61 -->
+    <string name="velo_transfer_code_format">El código tiene dos partes: la dirección (como 192.168.1.20:4242) y una clave de %1$d letras y cifras. Los espacios y saltos de línea no cuentan.</string>
+    <string name="velo_transfer_key_count">Clave: %1$d de %2$d caracteres</string>
     <string name="velo_transfer_no_wifi">No se encuentra Wi-Fi. Conecta los dos teléfonos a la misma Wi-Fi e inténtalo de nuevo.</string>
     <string name="velo_transfer_expired">Se acabó el tiempo: no se ha pasado nada. Abre de nuevo esta página.</string>
     <string name="velo_transfer_connecting">Conectando con el otro teléfono…</string>

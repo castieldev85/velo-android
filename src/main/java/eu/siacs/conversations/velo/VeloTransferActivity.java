@@ -172,7 +172,7 @@ public class VeloTransferActivity extends XmppActivity {
             server.setSoTimeout(ACCEPT_TIMEOUT_MS);
             server.bind(new InetSocketAddress(0));
             final VeloTransfer.Code code = VeloTransfer.newCode(host, server.getLocalPort());
-            runOnUiThread(() -> showCode(code.toString()));
+            runOnUiThread(() -> showCode(code));
             final Socket accepted = acceptNewPhone(code);
             if (accepted == null) {
                 return;
@@ -570,11 +570,12 @@ public class VeloTransferActivity extends XmppActivity {
 
     // ---- screens
 
-    private void showCode(final String code) {
+    private void showCode(final VeloTransfer.Code code) {
         body.removeAllViews();
         addText(getString(R.string.velo_transfer_scan_this), 16);
         final int size = Math.min(getResources().getDisplayMetrics().widthPixels, 900) * 3 / 4;
-        final Bitmap bitmap = BarcodeProvider.create2dBarcodeBitmap(code, size, 0xFF000000, 0xFFFFFFFF);
+        final Bitmap bitmap =
+                BarcodeProvider.create2dBarcodeBitmap(code.toString(), size, 0xFF000000, 0xFFFFFFFF);
         if (bitmap != null) {
             final ImageView image = new ImageView(this);
             image.setImageBitmap(bitmap);
@@ -585,7 +586,9 @@ public class VeloTransferActivity extends XmppActivity {
             body.addView(image, params);
         }
         addText(getString(R.string.velo_transfer_or_type), 14);
-        final TextView text = addText(code, 13);
+        // Velo 0.61: grouped and without the fixed prefix, easier to copy by hand
+        final TextView text = addText(VeloTransfer.readable(code), 16);
+        text.setTypeface(android.graphics.Typeface.MONOSPACE);
         text.setTextIsSelectable(true);
         text.setContentDescription("velo_transfer_code");
     }
@@ -596,10 +599,35 @@ public class VeloTransferActivity extends XmppActivity {
         final Button scan = addButton(R.string.velo_transfer_scan);
         scan.setOnClickListener(v -> ScanActivity.scan(this));
         addText(getString(R.string.velo_transfer_or_type), 14);
+        // Velo 0.61 (TestCircle, EveryDart): say how long the code is and count the key as it is typed
+        addText(getString(R.string.velo_transfer_code_format, VeloTransfer.KEY_CHARS), 14);
         final EditText field = new EditText(this);
-        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        field.setInputType(
+                InputType.TYPE_CLASS_TEXT
+                        | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                        | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        field.setTypeface(android.graphics.Typeface.MONOSPACE);
         field.setContentDescription("velo_transfer_field");
         body.addView(field, new LinearLayout.LayoutParams(-1, -2));
+        final TextView counter = addText(getString(R.string.velo_transfer_key_count, 0, VeloTransfer.KEY_CHARS), 13);
+        counter.setContentDescription("velo_transfer_counter");
+        field.addTextChangedListener(
+                new android.text.TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+                    @Override
+                    public void afterTextChanged(final android.text.Editable s) {
+                        counter.setText(
+                                getString(
+                                        R.string.velo_transfer_key_count,
+                                        VeloTransfer.keyCharsTyped(s.toString()),
+                                        VeloTransfer.KEY_CHARS));
+                    }
+                });
         final Button go = addButton(R.string.velo_transfer_start);
         go.setOnClickListener(v -> startReceivingFrom(field.getText().toString()));
     }

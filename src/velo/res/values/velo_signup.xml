@@ -21,5 +21,15 @@
     <string name="velo_signup_note">Only a username and a password. No email, no phone number.</string>
     <string name="velo_signup_user_hint">Chosen by Velo, you can change it</string>
     <string name="velo_signup_password_hint">Created by Velo and kept on this phone. Note it down if you want to use Velo on another phone too.</string>
-    <string name="velo_signup_slow">Connecting through Tor: the first time it can take up to a minute…</string>
+    <!-- Velo 0.61 -->
+    <string name="velo_signup_step">Step %1$d of %2$d: %3$s</string>
+    <string name="velo_signup_step_tor">starting the protected connection (Tor)…</string>
+    <string name="velo_signup_step_site">reaching the Velo server…</string>
+    <string name="velo_signup_step_check">anti-robot check on this phone…</string>
+    <string name="velo_signup_step_account">preparing your account…</string>
+    <string name="velo_signup_elapsed">%1$d s. The first time it can take up to a minute: keep Velo open.</string>
+    <string name="velo_signup_elapsed_long">%1$d s. Longer than usual: if this network blocks Tor, Velo will tell you in a moment.</string>
+    <string name="velo_signup_tor_title">Tor can\'t connect</string>
+    <string name="velo_signup_tor">Velo always goes through Tor, and this network seems to block it. Try another network (Wi-Fi or mobile data), then tap Try again.</string>
+    <string name="velo_signup_retry">Try again</string>
 </resources>

@@ -150,7 +150,7 @@
     <string name="velo_server_name">Serveur</string>
     <string name="velo_whats_new_title">Nouveautés de Velo %s</string>
     <string name="velo_whats_new_ok">Compris</string>
-    <string name="velo_whats_new_text">Velo 0.60.0 : corrections de sécurité et de fiabilité.\n• Première connexion plus rapide : les clés de chiffrement envoyées au serveur pèsent maintenant environ un tiers, donc un nouveau compte ou un réseau lent se connecte en quelques secondes et non en minutes.\n• Chaque téléphone a un numéro d\'identité plus long, vérifié avant usage : deux téléphones du même compte ne peuvent plus entrer en conflit.\n• Bibliothèque de chiffrement mise à jour, avec des contrôles plus stricts des clés post-quantiques reçues.\n• Quand un message est supprimé, les réponses affichent \"Message supprimé\" et son texte disparaît aussi des réponses et de la recherche.</string>
+    <string name="velo_whats_new_text">Velo 0.61.0 : un démarrage plus simple et un chiffrement plus solide.\n• Créer un compte montre maintenant chaque étape et les secondes qui passent : Tor, serveur, vérification anti-robot. Si le réseau bloque Tor, Velo le dit et propose Réessayer.\n• Passer à un nouveau téléphone : le code à saisir à la main est plus court et groupé par quatre, et un compteur indique quelle part de la clé tu as saisie.\n• Chiffrement : une discussion dont les clés sont en conflit se répare toute seule, et Velo ne répond plus aux messages chiffrés d\'inconnus ou aux clés abîmées.\n• Corrigé un plantage avec les images sans extension.</string>
     <string name="velo_invite_title">Invitation</string>
     <string name="velo_invite_have">J\'ai une invitation</string>
     <string name="velo_invite_invalid_title">Ce n\'est pas une invitation Velo</string>
@@ -195,11 +195,12 @@
     <string name="velo_friend_invite_confirm_title">%1$s vous invite sur Velo</string>
     <string name="velo_friend_invite_register_title">Créez votre compte</string>
     <string name="velo_friend_invite_offline">Velo n\'est pas encore connecté. Réessayez dans un instant.</string>
-    <string name="velo_trial_no_invite">Pas d\'invitation ? Essayez Velo gratuitement</string>
+    <string name="velo_trial_no_invite">Un serveur privé pour ton équipe : 14 jours gratuits</string>
     <string name="velo_groups_empty">Aucun groupe pour l\'instant.\nCréez-en un avec le bouton +, ou rejoignez-en un depuis une invitation.</string>
     <string name="ephemeral_messages_off">Désactivés</string>
     <string name="ephemeral_messages_change">Modifier</string>
     <string name="playback_speed">Vitesse de lecture</string>
     <string name="velo_contact_name_hint">Nom d\'utilisateur</string>
     <string name="quoted_message_deleted">Message supprimé</string>
+    <string name="encrypted_message_not_private_room">Message chiffré non déchiffré : ce groupe n\'est pas privé.</string>
 </resources>

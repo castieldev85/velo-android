@@ -4155,6 +4155,22 @@ public class AxolotlService implements OnAdvancedStreamFeaturesLoaded {
      */
     private void completeOmemo2Session(final XmppAxolotlSession session) {
         if (session == null) return;
+        // The empty message goes out with the trust check skipped (addDevice(session, true)):
+        // UNDECIDED and UNTRUSTED ("seen, not trusted" - unticked in the trust dialog, toggle
+        // off, new-device badge acknowledged) devices are still healed. Their messages decrypt
+        // and are shown, the heal keeps the next one readable (we never encrypt to them, so
+        // nothing else would repair the session), and the message carries nothing. Only a key
+        // marked COMPROMISED is never answered: the session build accepts any identity, so
+        // without this a heal triggered by such a device would answer it.
+        if (session.getTrust().isCompromised()) {
+            Log.w(
+                    Config.LOGTAG,
+                    getLogprefix(account)
+                            + "not completing OMEMO2 session with "
+                            + session.getRemoteAddress()
+                            + ": identity marked as compromised");
+            return;
+        }
         final Jid jid;
         try {
             jid = Jid.of(session.getRemoteAddress().getName());

@@ -104,16 +104,31 @@ public final class VeloSignup {
                         .setView(waiting)
                         .setCancelable(false)
                         .show();
+        // Velo 0.61 (TestCircle fase 3, Mushroom Empire: "couldn't get past the sign in screen"):
+        // the dialog says which step is running and counts the seconds, so nobody thinks it froze
+        final int[] step = {STEP_TOR};
+        final long begin = android.os.SystemClock.elapsedRealtime();
         final android.os.Handler later = new android.os.Handler(android.os.Looper.getMainLooper());
-        later.postDelayed(() -> words.setText(R.string.velo_signup_slow), 10_000);
+        final Runnable tick =
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        final int seconds =
+                                (int) ((android.os.SystemClock.elapsedRealtime() - begin) / 1000);
+                        words.setText(waitingText(activity, step[0], seconds));
+                        later.postDelayed(this, 1000);
+                    }
+                };
+        tick.run();
         wait.setOnDismissListener(d -> later.removeCallbacksAndMessages(null));
         final Context app = activity.getApplicationContext();
+        final Step onStep = now -> later.post(() -> step[0] = now);
         new Thread(
                         () -> {
                             String invite = null;
                             String code = "rete";
                             try {
-                                final JSONObject answer = post(app, "iscrizione", "/api/iscrizione", new JSONObject());
+                                final JSONObject answer = post(app, "iscrizione", "/api/iscrizione", new JSONObject(), onStep);
                                 invite = answer.optString("invito", "");
                                 if (!invite.startsWith("velo:invite?")) {
                                     invite = null;
@@ -123,6 +138,10 @@ public final class VeloSignup {
                                 code = e.code;
                             } catch (final Exception e) {
                                 Log.d(Config.LOGTAG, "VeloSignup: iscrizione non riuscita (" + e.getClass().getSimpleName() + ")");
+                                // Velo 0.61: a network that blocks Tor gets its own words, not "server down"
+                                if (!VeloTor.isReady(app)) {
+                                    code = "tor";
+                                }
                             }
                             final String found = invite;
                             final String why = code;
@@ -137,14 +156,24 @@ public final class VeloSignup {
                                             activity.startActivity(join);
                                             return;
                                         }
+                                        if ("limite".equals(why)) {
+                                            new MaterialAlertDialogBuilder(activity)
+                                                    .setTitle(R.string.velo_signup_limit_title)
+                                                    .setMessage(R.string.velo_signup_limit)
+                                                    .setPositiveButton(R.string.ok, null)
+                                                    .show();
+                                            return;
+                                        }
+                                        // Velo 0.61: "Try again" right in the dialog, nobody is left stuck
                                         new MaterialAlertDialogBuilder(activity)
-                                                .setTitle("limite".equals(why)
-                                                        ? R.string.velo_signup_limit_title
+                                                .setTitle("tor".equals(why)
+                                                        ? R.string.velo_signup_tor_title
                                                         : R.string.velo_signup_error_title)
-                                                .setMessage("limite".equals(why)
-                                                        ? R.string.velo_signup_limit
+                                                .setMessage("tor".equals(why)
+                                                        ? R.string.velo_signup_tor
                                                         : R.string.velo_signup_error)
-                                                .setPositiveButton(R.string.ok, null)
+                                                .setPositiveButton(R.string.velo_signup_retry, (d, w) -> start(activity))
+                                                .setNegativeButton(R.string.cancel, null)
                                                 .show();
                                     });
                         },
@@ -219,7 +248,7 @@ public final class VeloSignup {
                                 final JSONObject body = new JSONObject();
                                 body.put("utente", user);
                                 body.put("motivo", reason);
-                                post(app, "segnala", "/api/segnala", body);
+                                post(app, "segnala", "/api/segnala", body, null);
                                 result = R.string.velo_report_sent;
                             } catch (final Exception e) {
                                 Log.d(Config.LOGTAG, "VeloSignup: segnalazione non inviata (" + e.getClass().getSimpleName() + ")");
@@ -233,10 +262,22 @@ public final class VeloSignup {
     }
 
     /** Fetches a puzzle of the given kind, solves it and posts {@code body} with the answer. */
-    private static JSONObject post(final Context app, final String kind, final String path, final JSONObject body)
+    private static JSONObject post(
+            final Context app,
+            final String kind,
+            final String path,
+            final JSONObject body,
+            @Nullable final Step onStep)
             throws Exception {
         VeloTor.start(app);
         VeloTor.awaitReady(app, 90_000);
+        // Velo 0.61: without Tor the site call would only hang for another minute or two
+        if (!VeloTor.isReady(app)) {
+            throw new SiteError("tor");
+        }
+        if (onStep != null) {
+            onStep.now(STEP_SITE);
+        }
         final OkHttpClient client =
                 HttpConnectionManager.newBuilder(true, false)
                         .connectTimeout(60, TimeUnit.SECONDS)
@@ -255,8 +296,14 @@ public final class VeloSignup {
         if (bits < 1 || bits > 28) {
             throw new IOException("bit " + bits);
         }
+        if (onStep != null) {
+            onStep.now(STEP_CHECK);
+        }
         body.put("sfida", challenge);
         body.put("nonce", Long.toString(solve(challenge, bits)));
+        if (onStep != null) {
+            onStep.now(STEP_ACCOUNT);
+        }
         try (final Response response =
                 client.newCall(
                                 new Request.Builder()
@@ -271,6 +318,40 @@ public final class VeloSignup {
             }
             return answer;
         }
+    }
+
+    static final int STEP_TOR = 0;
+    static final int STEP_SITE = 1;
+    static final int STEP_CHECK = 2;
+    static final int STEP_ACCOUNT = 3;
+
+    /** Told by {@link #post} when the sign-up moves to the next step (from a background thread). */
+    interface Step {
+        void now(int step);
+    }
+
+    /** "Step 2 of 4: ..." plus the seconds so far, for the waiting dialog. */
+    static String waitingText(final Context context, final int step, final int seconds) {
+        final int what;
+        switch (step) {
+            case STEP_SITE:
+                what = R.string.velo_signup_step_site;
+                break;
+            case STEP_CHECK:
+                what = R.string.velo_signup_step_check;
+                break;
+            case STEP_ACCOUNT:
+                what = R.string.velo_signup_step_account;
+                break;
+            default:
+                what = R.string.velo_signup_step_tor;
+                break;
+        }
+        return context.getString(R.string.velo_signup_step, step + 1, 4, context.getString(what))
+                + '\n'
+                + context.getString(
+                        seconds < 60 ? R.string.velo_signup_elapsed : R.string.velo_signup_elapsed_long,
+                        seconds);
     }
 
     /** The smallest n such that SHA-256("challenge:n") starts with {@code bits} zero bits. */

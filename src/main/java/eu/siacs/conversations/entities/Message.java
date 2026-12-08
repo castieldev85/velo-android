@@ -107,6 +107,14 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
     public static final int ENCRYPTION_AXOLOTL_OMEMO2_NOT_FOR_THIS_DEVICE = 9;
     public static final int ENCRYPTION_AXOLOTL_OMEMO2_FAILED = 10;
 
+    /**
+     * Placeholder for an OMEMO message (either stack) that arrived through a group chat that is not
+     * members-only and non-anonymous. Nothing was decrypted or processed (proto-XEP §4.6.12); the
+     * body is empty. Shown so that people who kept encryption on after a room turned public do not
+     * silently vanish.
+     */
+    public static final int ENCRYPTION_NOT_PRIVATE_ROOM = 11;
+
     public static final int TYPE_TEXT = 0;
     public static final int TYPE_IMAGE = 1;
     public static final int TYPE_FILE = 2;
@@ -1315,7 +1323,8 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
         final int encryption = message.getEncryption();
         return encryption == ENCRYPTION_PGP
                 || encryption == ENCRYPTION_AXOLOTL_NOT_FOR_THIS_DEVICE
-                || encryption == ENCRYPTION_AXOLOTL_OMEMO2_NOT_FOR_THIS_DEVICE;
+                || encryption == ENCRYPTION_AXOLOTL_OMEMO2_NOT_FOR_THIS_DEVICE
+                || encryption == ENCRYPTION_NOT_PRIVATE_ROOM;
     }
 
     boolean similar(Message message) {

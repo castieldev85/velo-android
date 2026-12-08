@@ -3029,7 +3029,8 @@ public class DatabaseBackend extends SQLiteOpenHelper {
                 + Message.ENCRYPTION_DECRYPTION_FAILED + ","
                 + Message.ENCRYPTION_AXOLOTL_FAILED + ","
                 + Message.ENCRYPTION_AXOLOTL_OMEMO2_NOT_FOR_THIS_DEVICE + ","
-                + Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED + ")";
+                + Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED + ","
+                + Message.ENCRYPTION_NOT_PRIVATE_ROOM + ")";
         // Include file/image types so that captioned files surface in search (their caption text
         // is stored in the body and FTS-indexed). Pure (caption-less) file messages are dropped
         // later in MessageSearchTask because their display body is blank after URL stripping.

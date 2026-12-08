@@ -230,7 +230,7 @@
     <!-- Velo 0.38: window with the news after an update (rewrite velo_whats_new_text for every release) -->
     <string name="velo_whats_new_title">What\'s new in Velo %s</string>
     <string name="velo_whats_new_ok">Got it</string>
-    <string name="velo_whats_new_text">Velo 0.60.0: security and reliability fixes.\n• Faster first connection: the encryption keys sent to the server are now about a third of the size, so a new account or a slow network connects in seconds instead of minutes.\n• Every phone gets a longer identity number, checked before use: two phones of the same account can no longer clash.\n• Updated encryption library, with stricter checks on the post-quantum keys it receives.\n• When a message is deleted, replies to it show \"Message deleted\" and its text is erased from the replies and from search as well.</string>
+    <string name="velo_whats_new_text">Velo 0.61.0: an easier start and sturdier encryption.\n• Creating an account now shows each step and the seconds going by: Tor, server, anti-robot check. If the network blocks Tor, Velo says so and offers Try again.\n• Moving to a new phone: the code to type by hand is shorter and grouped by four, and a counter shows how much of the key you have typed.\n• Encryption: a chat whose keys clashed repairs itself, and Velo no longer answers encrypted messages from strangers or broken keys.\n• Fixed a crash with images that have no file extension.</string>
     <!-- Velo 0.41: remote wipe from Manage users -->
     <string name="velo_admin_action_remove_wipe">Remove and wipe their phone</string>
     <string name="velo_admin_action_wipe_phone">Wipe their phone only</string>

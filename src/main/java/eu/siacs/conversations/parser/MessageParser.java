@@ -50,6 +50,7 @@ import eu.siacs.conversations.R;
 import eu.siacs.conversations.crypto.axolotl.AxolotlService;
 import eu.siacs.conversations.crypto.axolotl.BrokenSessionException;
 import eu.siacs.conversations.crypto.axolotl.FingerprintStatus;
+import eu.siacs.conversations.crypto.axolotl.MissingPreKeyException;
 import eu.siacs.conversations.crypto.axolotl.NotEncryptedForThisDeviceException;
 import eu.siacs.conversations.crypto.axolotl.OutdatedSenderException;
 import eu.siacs.conversations.crypto.axolotl.XmppAxolotlMessage;
@@ -777,6 +778,21 @@ public class MessageParser extends AbstractParser
         return null;
     }
 
+    /**
+     * Whether the sender behind a broken session's address is someone we may answer: a roster
+     * contact, ourselves, or a chat we have written in. The address name is the sender's real bare
+     * JID (in a MUC too), unlike the stanza's occupant JID.
+     */
+    private static boolean trustedOrPreviouslyResponded(
+            final AxolotlService service, final BrokenSessionException e) {
+        try {
+            return service.trustedOrPreviouslyResponded(
+                    Jid.of(e.getSignalProtocolAddress().getName()).asBareJid());
+        } catch (final IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
     private Message parseOmemo2Chat(
             final Element omemo2Element,
             final Jid from,
@@ -849,7 +865,28 @@ public class MessageParser extends AbstractParser
                         + from);
                 return null;
             }
-            service.reportBrokenSessionException(e, postpone, true);
+            // Healing sends the sender a message, which tells them this device is online. Only
+            // do that for someone we already have a relationship with, as the legacy path does.
+            // Nothing in a failed message vouches for the sender: the payload never decrypted,
+            // and a <pq-auth> signature only proves they hold the identity they named, which
+            // anyone can generate. In a private room (members-only, non-anonymous: the only
+            // rooms OMEMO is offered in) every member was admitted and already sees our real JID
+            // and presence. Anyone can join any other room, and the heal is a direct message to
+            // the sender's real JID, so there a sender is treated like a 1:1 sender.
+            if ((conversation.getMode() == Conversation.MODE_MULTI
+                            && conversation.getMucOptions().isPrivateAndNonAnonymous())
+                    || trustedOrPreviouslyResponded(service, e)) {
+                service.reportBrokenSessionException(e, postpone, true);
+            } else {
+                Log.d(
+                        Config.LOGTAG,
+                        conversation.getAccount().getJid().asBareJid()
+                                + ": not healing OMEMO2 session with unknown sender "
+                                + e.getSignalProtocolAddress()
+                                + (e instanceof MissingPreKeyException
+                                        ? " after missing prekey"
+                                        : ""));
+            }
             return isContentMessage
                     ? new Message(conversation, "", Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED, status)
                     : null;
@@ -2426,6 +2463,35 @@ public class MessageParser extends AbstractParser
                         + " containing BOTH OMEMO2 and legacy <encrypted> elements"
                         + " (likely downgrade attempt)");
                 return;
+            } else if ((omemo2Encrypted != null || axolotlEncrypted != null)
+                    && Config.supportOmemo()
+                    && conversationMultiMode
+                    && !conversation.getMucOptions().isPrivateAndNonAnonymous()) {
+                // OMEMO (either stack) is only offered in members-only, non-anonymous rooms, so
+                // nobody legitimate encrypts anywhere else. Anyone can join an open room: do not
+                // let them make us set up sessions, consume prekeys, guess senders by device id
+                // or answer (docs/proto-xep-omemo-pqxdh.md §4.6.12). Unknown features count as
+                // public. Nothing is decrypted; a content message (outer fallback body) leaves an
+                // empty placeholder, so a member who kept encryption on after the room turned
+                // public does not silently vanish. It can never edit or retract anything.
+                if (body == null) {
+                    Log.d(
+                            Config.LOGTAG,
+                            account.getJid().asBareJid()
+                                    + ": dropping OMEMO metadata in non-private room "
+                                    + conversation.getJid().asBareJid());
+                    return;
+                }
+                Log.d(
+                        Config.LOGTAG,
+                        account.getJid().asBareJid()
+                                + ": not decrypting OMEMO message in non-private room "
+                                + conversation.getJid().asBareJid());
+                replaceElement = null;
+                replacementId = null;
+                message =
+                        new Message(
+                                conversation, "", Message.ENCRYPTION_NOT_PRIVATE_ROOM, status);
             } else if (omemo2Encrypted != null && Config.supportOmemo()) {
                 Jid origin;
                 if (conversationMultiMode) {
@@ -2512,6 +2578,9 @@ public class MessageParser extends AbstractParser
                     }
                 }
             } else if (axolotlEncrypted != null && Config.supportOmemo()) {
+                // Only private rooms get here (see the branch above), so the source-id fallback
+                // below is reachable only for a private room's archived message from a departed
+                // member.
                 Jid origin;
                 Set<Jid> fallbacksBySourceId = Collections.emptySet();
                 if (conversationMultiMode) {
@@ -3145,7 +3214,8 @@ public class MessageParser extends AbstractParser
             } else if (message.getEncryption() == Message.ENCRYPTION_AXOLOTL_NOT_FOR_THIS_DEVICE
                     || message.getEncryption() == Message.ENCRYPTION_AXOLOTL_FAILED
                     || message.getEncryption() == Message.ENCRYPTION_AXOLOTL_OMEMO2_NOT_FOR_THIS_DEVICE
-                    || message.getEncryption() == Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED) {
+                    || message.getEncryption() == Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED
+                    || message.getEncryption() == Message.ENCRYPTION_NOT_PRIVATE_ROOM) {
                 notify = false;
             }
 
@@ -3259,6 +3329,17 @@ public class MessageParser extends AbstractParser
             if (axolotlEncrypted != null) {
                 Jid origin;
                 if (conversation != null && conversation.getMode() == Conversation.MODE_MULTI) {
+                    if (!conversation.getMucOptions().isPrivateAndNonAnonymous()) {
+                        // Legacy OMEMO only in members-only, non-anonymous rooms (see the
+                        // content branch above): a key transport is session setup too.
+                        Log.d(
+                                Config.LOGTAG,
+                                account.getJid().asBareJid()
+                                        + ": dropping omemo key transport message in non-private"
+                                        + " room "
+                                        + conversation.getJid().asBareJid());
+                        return;
+                    }
                     final Jid fallback =
                             conversation.getMucOptions().getTrueCounterpart(counterpart);
                     origin =

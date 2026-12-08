@@ -214,10 +214,38 @@ public class XmppAxolotlSession implements Comparable<XmppAxolotlSession> {
 							}
 							throw new CryptoFailedException("Received PreKeyWhisperMessage but preexisting identity key changed.");
 						}
+                        // The trust read at the top used the identity this session already knew.
+                        // A device id with no session record has none, so it read "undecided"
+                        // whatever key the message carries: check the message's own identity key
+                        // before libsignal consumes a prekey and stores a session for it.
+                        final FingerprintStatus messageKeyStatus =
+                                sqLiteAxolotlStore.getFingerprintStatus(
+                                        remoteAddress.getName(),
+                                        CryptoHelper.bytesToHex(
+                                                identityKey.getPublicKey().serialize()));
+                        if (messageKeyStatus != null && messageKeyStatus.isCompromised()) {
+                            if (iterator.hasNext()) {
+                                continue;
+                            }
+                            throw new CryptoFailedException(
+                                    "not processing OMEMO2 pre-key message from "
+                                            + remoteAddress
+                                            + ": its identity key was marked as compromised");
+                        }
 						this.identityKey = identityKey;
+                        try {
 						synchronized (sessionLock()) {
 							plaintext = cipher.decrypt(preKeySignalMessage);
 						}
+                        } catch (final InvalidKeyIdException e) {
+                            // libsignal reached for a prekey we no longer hold (no session
+                            // matched the base key first). Typically another initiator consumed
+                            // the same one-time prekey while our bundle could not be refilled.
+                            if (iterator.hasNext()) {
+                                continue;
+                            }
+                            throw new MissingPreKeyException(this.remoteAddress, e);
+                        }
 					} else {
 						SignalMessage signalMessage = new SignalMessage(encryptedKey.key);
 						try {
@@ -238,7 +266,7 @@ public class XmppAxolotlSession implements Comparable<XmppAxolotlSession> {
 					}
 				} catch (InvalidVersionException | InvalidKeyException | LegacyMessageException
 				         | InvalidMessageException | DuplicateMessageException
-				         | InvalidKeyIdException | UntrustedIdentityException e) {
+				         | UntrustedIdentityException e) {
 					if (iterator.hasNext()) {
 						Log.w(Config.LOGTAG, account.getJid().asBareJid() + ": ignoring crypto exception because possible keys left to try", e);
 						continue;

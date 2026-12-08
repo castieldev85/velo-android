@@ -56,6 +56,50 @@ public final class VeloTransfer {
         }
     }
 
+    /** Characters of the key, the long part of the code. */
+    public static final int KEY_CHARS = 64;
+
+    /**
+     * Velo 0.61 (TestCircle, EveryDart: "a brief indication of the expected code length would help
+     * with manual entry"): the code to type by hand, without the fixed prefix and with the key in
+     * groups of four. {@link #parse} takes it back as it is, spaces and line breaks included.
+     */
+    public static String readable(final Code code) {
+        final String key = hex(code.key);
+        final StringBuilder text = new StringBuilder(code.host).append(':').append(code.port).append(":\n");
+        for (int i = 0; i < key.length(); i += 4) {
+            if (i > 0) {
+                text.append(i % 32 == 0 ? '\n' : ' ');
+            }
+            text.append(key, i, Math.min(i + 4, key.length()));
+        }
+        return text.toString();
+    }
+
+    /** How many key characters the typed text holds so far (for the counter under the field). */
+    public static int keyCharsTyped(@Nullable final String text) {
+        if (text == null) {
+            return 0;
+        }
+        final String[] parts = normalize(text).substring(PREFIX.length()).split(":", -1);
+        if (parts.length < 3) {
+            return 0;
+        }
+        int n = 0;
+        for (final char c : parts[2].toCharArray()) {
+            if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Lower case, no spaces or line breaks, and the prefix put back if it was left out. */
+    private static String normalize(final String text) {
+        final String plain = text.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
+        return plain.startsWith(PREFIX) ? plain : PREFIX + plain;
+    }
+
     public static Code newCode(final String host, final int port) {
         final byte[] key = new byte[32];
         new SecureRandom().nextBytes(key);
@@ -68,7 +112,7 @@ public final class VeloTransfer {
         if (text == null) {
             return null;
         }
-        final Matcher matcher = CODE.matcher(text.trim().toLowerCase(Locale.ROOT));
+        final Matcher matcher = CODE.matcher(normalize(text));
         if (!matcher.matches()) {
             return null;
         }

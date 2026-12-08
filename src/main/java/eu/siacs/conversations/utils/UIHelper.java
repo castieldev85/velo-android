@@ -259,6 +259,9 @@ public class UIHelper {
             return new Pair<>(context.getString(R.string.legacy_omemo_decryption_failed), true);
         } else if (message.getEncryption() == Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED) {
             return new Pair<>(context.getString(R.string.omemo2_decryption_failed), true);
+        } else if (message.getEncryption() == Message.ENCRYPTION_NOT_PRIVATE_ROOM) {
+            return new Pair<>(
+                    context.getString(R.string.encrypted_message_not_private_room), true);
         } else if (message.isFileOrImage() && !moderated) {
             return new Pair<>(getFileDescriptionString(context, message), true);
         } else if (message.getType() == Message.TYPE_RTP_SESSION) {

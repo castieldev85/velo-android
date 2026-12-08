@@ -1829,8 +1829,14 @@ public class ConversationFragment extends XmppFragment
                 }
                 final List<Attachment> imageUris =
                         Attachment.extractAttachments(activity, data, Attachment.Type.IMAGE);
-                if (imageUris.size() == 1 && imageUris.get(0).getMime().startsWith("image/")
-                        && !imageUris.get(0).getMime().equals("image/gif") && !skipImageEditor()) {
+                // providers such as Downloads may return no type and no extension, so the
+                // mime can be null: an unknown type skips the editor
+                final String mime =
+                        imageUris.size() == 1 ? imageUris.get(0).getMime() : null;
+                if (mime != null
+                        && mime.startsWith("image/")
+                        && !mime.equals("image/gif")
+                        && !skipImageEditor()) {
                     editImage(imageUris.get(0).getUri());
                 } else {
                     mediaPreviewAdapter.addMediaPreviews(imageUris);
@@ -3163,7 +3169,8 @@ public class ConversationFragment extends XmppFragment
             if (m.getEncryption() == Message.ENCRYPTION_AXOLOTL_NOT_FOR_THIS_DEVICE
                     || m.getEncryption() == Message.ENCRYPTION_AXOLOTL_FAILED
                     || m.getEncryption() == Message.ENCRYPTION_AXOLOTL_OMEMO2_NOT_FOR_THIS_DEVICE
-                    || m.getEncryption() == Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED) {
+                    || m.getEncryption() == Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED
+                    || m.getEncryption() == Message.ENCRYPTION_NOT_PRIVATE_ROOM) {
                 return;
             }
 

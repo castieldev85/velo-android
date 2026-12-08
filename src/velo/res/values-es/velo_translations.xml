@@ -155,7 +155,7 @@
     <string name="velo_server_name">Servidor</string>
     <string name="velo_whats_new_title">Novedades de Velo %s</string>
     <string name="velo_whats_new_ok">Entendido</string>
-    <string name="velo_whats_new_text">Velo 0.60.0: correcciones de seguridad y fiabilidad.\n• Primera conexión más rápida: las claves de cifrado enviadas al servidor ahora pesan cerca de un tercio, así una cuenta nueva o una red lenta se conecta en segundos y no en minutos.\n• Cada teléfono tiene un número de identidad más largo, comprobado antes de usarlo: dos teléfonos de la misma cuenta ya no pueden chocar.\n• Biblioteca de cifrado actualizada, con controles más estrictos de las claves poscuánticas recibidas.\n• Cuando se elimina un mensaje, las respuestas muestran \"Mensaje eliminado\" y su texto desaparece también de las respuestas y de la búsqueda.</string>
+    <string name="velo_whats_new_text">Velo 0.61.0: un inicio más fácil y un cifrado más robusto.\n• Crear una cuenta ahora muestra cada paso y los segundos que pasan: Tor, servidor, comprobación anti-robot. Si la red bloquea Tor, Velo lo dice y ofrece Reintentar.\n• Pasar a un teléfono nuevo: el código que se escribe a mano es más corto y va en grupos de cuatro, y un contador indica cuánto de la clave has escrito.\n• Cifrado: un chat con claves en conflicto se repara solo, y Velo ya no responde a mensajes cifrados de desconocidos o con claves dañadas.\n• Corregido un cierre con las imágenes sin extensión.</string>
     <string name="velo_invite_title">Invitación</string>
     <string name="velo_invite_have">Tengo una invitación</string>
     <string name="velo_invite_invalid_title">No es una invitación de Velo</string>
@@ -200,11 +200,12 @@
     <string name="velo_friend_invite_confirm_title">%1$s te invita a Velo</string>
     <string name="velo_friend_invite_register_title">Crea tu cuenta</string>
     <string name="velo_friend_invite_offline">Velo todavía no está conectado. Inténtalo de nuevo dentro de un momento.</string>
-    <string name="velo_trial_no_invite">¿No tienes invitación? Prueba Velo gratis</string>
+    <string name="velo_trial_no_invite">Un servidor privado para tu equipo: 14 días gratis</string>
     <string name="velo_groups_empty">Todavía no hay grupos.\nCrea uno con el botón + o entra desde una invitación.</string>
     <string name="ephemeral_messages_off">Desactivados</string>
     <string name="ephemeral_messages_change">Cambiar</string>
     <string name="playback_speed">Velocidad de reproducción</string>
     <string name="velo_contact_name_hint">Nombre de usuario</string>
     <string name="quoted_message_deleted">Mensaje eliminado</string>
+    <string name="encrypted_message_not_private_room">Mensaje cifrado no descifrado: este grupo no es privado.</string>
 </resources>

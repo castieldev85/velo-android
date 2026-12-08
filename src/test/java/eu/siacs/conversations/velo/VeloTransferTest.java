@@ -90,6 +90,26 @@ public class VeloTransferTest {
     }
 
     @Test
+    public void theReadableCodeIsTakenBackAsTyped() {
+        final VeloTransfer.Code code = VeloTransfer.newCode("192.168.1.20", 4242);
+        final String readable = VeloTransfer.readable(code);
+        Assert.assertTrue(readable.startsWith("192.168.1.20:4242:\n"));
+        final VeloTransfer.Code back = VeloTransfer.parse(readable);
+        Assert.assertNotNull(back);
+        Assert.assertArrayEquals(code.key, back.key);
+        // typed with spaces, capitals and the full prefix: still the same code
+        final VeloTransfer.Code typed = VeloTransfer.parse("  " + code.toString().toUpperCase().replace(":", " : ") + " ");
+        Assert.assertNotNull(typed);
+        Assert.assertArrayEquals(code.key, typed.key);
+        Assert.assertEquals(VeloTransfer.KEY_CHARS, VeloTransfer.keyCharsTyped(readable));
+        Assert.assertEquals(0, VeloTransfer.keyCharsTyped("192.168.1.20:42"));
+        Assert.assertEquals(6, VeloTransfer.keyCharsTyped("192.168.1.20:4242:ab12 cd"));
+        Assert.assertEquals(0, VeloTransfer.keyCharsTyped(null));
+        // a short key is still refused
+        Assert.assertNull(VeloTransfer.parse("192.168.1.20:4242:ab12cd"));
+    }
+
+    @Test
     public void aPathCannotLeaveItsFolder() throws IOException {
         final File root = folder.newFolder("root");
         Assert.assertNotNull(VeloTransfer.safeChild(root, "pictures/a.jpg"));

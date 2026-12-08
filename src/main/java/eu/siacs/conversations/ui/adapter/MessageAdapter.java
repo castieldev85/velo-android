@@ -2636,6 +2636,11 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageI
         } else if (message.getEncryption() == Message.ENCRYPTION_AXOLOTL_OMEMO2_FAILED) {
             displayInfoMessage(
                     viewHolder, activity.getString(R.string.omemo2_decryption_failed), bubbleColor);
+        } else if (message.getEncryption() == Message.ENCRYPTION_NOT_PRIVATE_ROOM) {
+            displayInfoMessage(
+                    viewHolder,
+                    activity.getString(R.string.encrypted_message_not_private_room),
+                    bubbleColor);
         } else {
             if (message.wholeIsKnownURI() != null) {
                 displayURIMessage(viewHolder, message, bubbleColor);
