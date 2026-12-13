@@ -71,7 +71,7 @@ dependencies {
     implementation 'androidx.work:work-runtime:2.12.0'
 
     implementation "androidx.emoji2:emoji2:1.7.0"
-    freeImplementation "androidx.emoji2:emoji2-bundled:1.7.0"
+    // Velo 0.63: no bundled emoji font (10 MB); emoji come from the phone
     implementation "androidx.emoji2:emoji2-emojipicker:1.7.0"
 
     implementation 'org.bouncycastle:bcmail-jdk18on:1.86'
@@ -271,8 +271,8 @@ android {
         velo {
             dimension "mode"
             applicationId = veloPublic ? "eu.velochat.velo" : "it.velo.chat"
-            versionCode 149
-            versionName "0.61.0"
+            versionCode 151
+            versionName "0.63.0"
             def appName = "Velo"
             resValue "string", "app_name", appName
             buildConfigField "String", "APP_NAME", "\"$appName\""
@@ -303,10 +303,12 @@ android {
             versionNameSuffix "-prova"
         }
         release {
-            // Velo: no R8. Minified, the 0.11.1 release could no longer build legacy OMEMO
-            // sessions (Monal contacts); the code is public anyway, R8 only saved size.
-            shrinkResources false
-            minifyEnabled false
+            // Velo 0.63: R8 back on, to make the app lighter. It was off from 0.11.2 because the
+            // 0.11.1 release could no longer build legacy OMEMO sessions with Monal contacts;
+            // Velo only talks to Velo now (12/12/2026). No renaming (-dontobfuscate),
+            // and everything called by name or from native code is kept in proguard-rules.pro.
+            shrinkResources true
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             ndk.debugSymbolLevel = 'full'
         }

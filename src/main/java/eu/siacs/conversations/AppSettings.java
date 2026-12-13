@@ -343,6 +343,16 @@ public class AppSettings {
         return asPath(getBackupLocation());
     }
 
+    /**
+     * Velo 0.63: the backup folder as people know it ("Documents/Velo/Backup"), without the
+     * "/storage/emulated/0/" of the phone's internal storage. Only for showing: files use asPath.
+     */
+    public static String asDisplayPath(final Uri uri) {
+        final String path = asPath(uri);
+        final String root = Environment.getExternalStorageDirectory().getAbsolutePath() + "/";
+        return path.startsWith(root) ? path.substring(root.length()) : path;
+    }
+
     public static String asPath(final Uri uri) {
         final var scheme = uri.getScheme();
         final var path = uri.getPath();

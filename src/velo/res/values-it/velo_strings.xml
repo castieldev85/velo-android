@@ -95,8 +95,8 @@
     <string name="pref_notifications_summary">Suono, vibrazione, suoneria</string>
     <string name="pref_attachments">Dati e media</string>
     <string name="pref_attachments_summary">Download automatico, qualità di foto e video</string>
-    <string name="velo_encrypted_omemo2">Cifrata con OMEMO2 post-quantistico</string>
-    <string name="velo_encrypted_omemo">Cifrata con OMEMO</string>
+    <string name="velo_encrypted_omemo2">Cifrata</string>
+    <string name="velo_encrypted_omemo">Cifrata (vecchia)</string>
     <string name="velo_contact_section_chat">Chat</string>
     <string name="velo_chat_section_list">Lista chat</string>
     <string name="velo_chat_list_two">Due righe</string>
@@ -109,7 +109,7 @@
     <string name="velo_update_title">Aggiornamenti</string>
     <string name="velo_update_summary">Cerca una nuova versione di Velo</string>
     <string name="velo_diagnostics_title">Diagnostica connessione</string>
-    <string name="velo_diagnostics_summary">Stato, riconnessioni, dati — per capire la batteria</string>
+    <string name="velo_diagnostics_summary">Stato della connessione e di Tor</string>
     <string name="velo_update_channel">Aggiornamenti di Velo</string>
     <string name="velo_update_available_title">Aggiornamento disponibile</string>
     <string name="velo_update_available_text">Velo %s: tocca per installare</string>
@@ -242,7 +242,7 @@
     <!-- Velo 0.38: window with the news after an update (rewrite velo_whats_new_text for every release) -->
     <string name="velo_whats_new_title">Novità di Velo %s</string>
     <string name="velo_whats_new_ok">Ho capito</string>
-    <string name="velo_whats_new_text">Velo 0.61.0: un inizio più facile e una cifratura più robusta.\n• Creare un account ora mostra ogni passo e i secondi che passano: Tor, server, controllo anti-robot. Se la rete blocca Tor, Velo lo dice e propone Riprova.\n• Passare a un telefono nuovo: il codice da scrivere a mano è più corto e diviso a gruppi di quattro, e un contatore dice quanta parte della chiave hai scritto.\n• Cifratura: una chat con le chiavi in conflitto si ripara da sola, e Velo non risponde più ai messaggi cifrati di sconosciuti o con chiavi rovinate.\n• Corretto un crash con le immagini senza estensione.</string>
+    <string name="velo_whats_new_text">Velo 0.63.0: più leggera, più stabile, più ordinata.\n• L\'app pesa circa 27 MB in meno e usa le emoji del tuo telefono.\n• Niente più blocco la prima volta che apri Velo.\n• I vocali si registrano in un formato più compatibile: non escono più tagliati o muti.\n• Se il collegamento si blocca, Velo ora lo ripara in pochi secondi invece che in minuti.\n• Molte schermate hanno parole più chiare e i testi rimasti in inglese ora sono tradotti.</string>
     <!-- Velo 0.41: remote wipe from Manage users -->
     <string name="velo_admin_action_remove_wipe">Togli e cancella dal telefono</string>
     <string name="velo_admin_action_wipe_phone">Cancella solo il telefono</string>

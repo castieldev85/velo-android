@@ -978,7 +978,7 @@
     <string name="pref_category_operating_system">Sistema operativo</string>
     <string name="pref_connection_summary_w_cd">Nome host e porta, Tor, scoperta dei canali</string>
     <string name="pref_keyboard_options">Tastiera</string>
-    <string name="pref_category_engagement_notifications">Notifiche di partecipazione</string>
+    <string name="pref_category_engagement_notifications">Cosa vedono i tuoi contatti</string>
     <string name="pref_category_application">Applicazione</string>
     <string name="pref_category_interaction">Interazione</string>
     <string name="pref_category_on_this_device">Sul dispositivo</string>
@@ -1010,7 +1010,7 @@
     <string name="this_account_is_offline">Questo profilo non è connesso, i messaggi verranno inviati dopo la riconnessione</string>
     <string name="this_account_is_connecting">Questo profilo si sta connettendo…</string>
     <string name="microphone_permission_for_call">Permessi microfono richiesti per completare la chiamata</string>
-    <string name="pref_create_backup_one_off_summary">Creare un solo backup adesso</string>
+    <string name="pref_create_backup_one_off_summary">Fa subito un backup</string>
     <string name="pref_backup_recurring">Backup ricorrente</string>
     <string name="otr_message">Messaggio OTR</string>
     <string name="manage_permission_with_nick">"Gestisci privilegi per  %s"</string>

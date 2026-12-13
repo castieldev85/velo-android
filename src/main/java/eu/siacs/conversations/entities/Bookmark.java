@@ -231,7 +231,7 @@ public class Bookmark extends Element implements ListItem {
 	@Override
 	public List<Tag> getTags(Context context) {
 		ArrayList<Tag> tags = new ArrayList<>();
-		tags.add(new Tag("Channel"));
+		// Velo 0.63: no English "Channel" label, the "Chat di gruppo" tab already separates them
 		tags.addAll(getGroupTags());
 		return tags;
 	}

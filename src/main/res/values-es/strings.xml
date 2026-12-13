@@ -975,7 +975,7 @@
     <string name="pref_use_colorful_bubbles_summary">Colores de fondo distintos para mensajes enviados y recibidos</string>
     <string name="barcode_does_not_contain_fingerprints_for_this_chat">El QR no contiene huellas digitales para este chat.</string>
     <string name="pref_keyboard_options">Teclado</string>
-    <string name="pref_category_engagement_notifications">Notificaciones de participación</string>
+    <string name="pref_category_engagement_notifications">Lo que ven tus contactos</string>
     <string name="pref_category_application">Solicitud</string>
     <string name="pref_category_interaction">Interacción</string>
     <string name="pref_connection_summary">Nombre del host y puerto, Tor</string>
@@ -1015,7 +1015,7 @@
     <string name="pref_attachments_summary">Tamaño de archivo, Compresión de imagen, Calidad de vídeo</string>
     <string name="pref_allow_screenshots_summary">Mostrar el contenido de la aplicación en el conmutador de aplicaciones y permitir la realización de capturas de pantalla</string>
     <string name="pref_backup_summary">Crear eventos únicos, programar eventos recurrentes</string>
-    <string name="pref_create_backup_one_off_summary">Crear una copia de seguridad única</string>
+    <string name="pref_create_backup_one_off_summary">Hacer una copia ahora</string>
     <string name="pref_backup_recurring">Copia de seguridad periódica</string>
     <string name="unsupported_operation">Operación no soportada</string>
     <string name="pref_fullscreen_notification">Notificaciones a pantalla completa</string>
@@ -1148,7 +1148,7 @@
     <string name="write">Escribir</string>
     <string name="pref_send_link_previews">Enviar previsualizaciones de enlaces</string>
     <string name="show_media_title">¿Mostrar medio en la galería?</string>
-    <string name="store_media_only_in_cache">Almacenar medio solo en caché</string>
+    <string name="store_media_only_in_cache">Guardar fotos y vídeos solo dentro de Velo</string>
     <string name="choose_widget">Seleccionar widget</string>
     <string name="pref_show_thread_feature_summary">Mostrar icono de hilo y usar hilos</string>
     <string name="pref_show_thread_feature">Icono de hilo</string>
@@ -1279,7 +1279,7 @@
     <string name="suspected_spam">Sospechoso de SPAM</string>
     <string name="pref_swipe_to_archive_title">Deslizar a archivo</string>
     <string name="set_preferences_title">Ajustar preferencias</string>
-    <string name="pref_store_media_in_cache">El sistema predeterminado es almacenar los medios únicamente en caché.</string>
+    <string name="pref_store_media_in_cache">Guardar fotos y vídeos solo dentro de Velo</string>
     <string name="unban_from_group_chat">Desbloquear el chat de grupo</string>
     <string name="incorrect_password_txt">Contraseña incorrecta</string>
     <string name="pref_create_backup_warning">Las copias de seguridad completas están pensadas para restaurar el dispositivo después de perderlo o para migrar a un nuevo dispositivo. ¡No puedes restaurar una copia de seguridad en otra aplicación mientras sigues conectado a esta!</string>

@@ -160,7 +160,7 @@ public class AttachmentsSettingsFragment extends XmppPreferenceFragment {
         if (clearBlockedMedia != null) {
             clearBlockedMedia.setOnPreferenceClickListener((pref) -> {
                 requireService().clearBlockedMedia();
-                runOnUiThread(() -> Toast.makeText(requireActivity(), "Blocked media will be displayed again", Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> Toast.makeText(requireActivity(), R.string.velo_blocked_media_shown, Toast.LENGTH_LONG).show());
                 return true;
             });
         }

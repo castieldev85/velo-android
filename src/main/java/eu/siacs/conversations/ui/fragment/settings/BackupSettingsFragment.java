@@ -109,7 +109,7 @@ public class BackupSettingsFragment extends XmppPreferenceFragment {
         backupLocation.setSummary(
                 getString(
                         R.string.pref_create_backup_summary,
-                        appSettings.getBackupLocationAsPath()));
+                        AppSettings.asDisplayPath(appSettings.getBackupLocation())));
         backupLocation.setOnPreferenceClickListener(this::onBackupLocationPreferenceClicked);
         createOneOffBackup.setOnPreferenceClickListener(this::onBackupPreferenceClicked);
         final var veloTransfer = findPreference("velo_transfer");
@@ -171,7 +171,7 @@ public class BackupSettingsFragment extends XmppPreferenceFragment {
             return;
         }
         preference.setSummary(
-                getString(R.string.pref_create_backup_summary, AppSettings.asPath(uri)));
+                getString(R.string.pref_create_backup_summary, AppSettings.asDisplayPath(uri)));
     }
 
     @Override

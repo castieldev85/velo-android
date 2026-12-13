@@ -206,6 +206,56 @@ public final class VeloTor {
         }
     }
 
+    /**
+     * Velo 0.63: conta i circuiti adesso (non il valore in cache). Va chiamato fuori dal thread
+     * principale: apre il canale di controllo di Tor (attesa massima 3 s).
+     */
+    public static int circuitsNow(final Context context) {
+        final int count = countCircuits(context.getApplicationContext());
+        circuits = count;
+        circuitsAskedAt = SystemClock.elapsedRealtime();
+        return count;
+    }
+
+    /**
+     * Velo 0.63: chiede a Tor circuiti nuovi (SIGNAL NEWNYM) senza riavviarlo. I collegamenti
+     * nuovi non usano piu' i circuiti vecchi, che possono essere rotti anche con Tor sano. Fuori
+     * dal thread principale. true se Tor ha risposto 250 OK.
+     */
+    public static boolean newCircuits(final Context context) {
+        if (!ready || torDown) {
+            return false;
+        }
+        final Context app = context.getApplicationContext();
+        final File socket = new File(app.getDir("TorService", Context.MODE_PRIVATE), "data/ControlSocket");
+        try (final android.net.LocalSocket s = new android.net.LocalSocket()) {
+            s.connect(new android.net.LocalSocketAddress(
+                    socket.getAbsolutePath(), android.net.LocalSocketAddress.Namespace.FILESYSTEM));
+            s.setSoTimeout(3000);
+            s.getOutputStream().write(
+                    "AUTHENTICATE\r\nSIGNAL NEWNYM\r\nQUIT\r\n".getBytes(StandardCharsets.US_ASCII));
+            final java.io.BufferedReader in = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(s.getInputStream(), StandardCharsets.US_ASCII));
+            int ok = 0;
+            String line;
+            while ((line = in.readLine()) != null) {
+                if (line.startsWith("250 ")) {
+                    ok++;
+                } else if (line.length() >= 1 && (line.charAt(0) == '5' || line.charAt(0) == '4')) {
+                    Log.d(Config.LOGTAG, "VeloTor: circuiti nuovi rifiutati, risposta " + line.substring(0, Math.min(3, line.length())));
+                    return false;
+                }
+            }
+            // AUTHENTICATE e SIGNAL rispondono entrambi 250 OK (QUIT risponde 250 closing)
+            final boolean done = ok >= 2;
+            Log.d(Config.LOGTAG, "VeloTor: circuiti nuovi " + (done ? "chiesti" : "non confermati"));
+            return done;
+        } catch (final Throwable t) {
+            Log.d(Config.LOGTAG, "VeloTor: circuiti nuovi non chiesti (" + t.getClass().getSimpleName() + ")");
+            return false;
+        }
+    }
+
     /** true quando Tor ha finito di avviarsi (100%) ed e' pronto a instradare le connessioni. */
     public static boolean isReady(final Context context) {
         if (torDown) {

@@ -1,31 +1,11 @@
 package eu.siacs.conversations.services;
 
 import android.content.Context;
-import eu.siacs.conversations.velo.Log;
 
-import androidx.annotation.Nullable;
-import androidx.emoji2.bundled.BundledEmojiCompatConfig;
-import androidx.emoji2.text.EmojiCompat;
-
-import eu.siacs.conversations.Config;
-
+// Velo 0.63: the bundled emoji font (10 MB) is gone and EmojiCompat is never started:
+// emoji are drawn by the phone. The androidx startup initializer is removed in
+// src/velo/AndroidManifest.xml so nothing asks Google Play services for a font either.
 public class EmojiInitializationService {
 
-    public static void execute(final Context context) {
-        EmojiCompat.init(new BundledEmojiCompatConfig(context).setReplaceAll(true))
-                .registerInitCallback(
-                        new EmojiCompat.InitCallback() {
-                            @Override
-                            public void onInitialized() {
-                                Log.d(Config.LOGTAG, "initialized EmojiCompat");
-                                super.onInitialized();
-                            }
-
-                            @Override
-                            public void onFailed(@Nullable Throwable throwable) {
-                                Log.e(Config.LOGTAG, "failed to initialize EmojiCompat", throwable);
-                                super.onFailed(throwable);
-                            }
-                        });
-    }
+    public static void execute(final Context context) {}
 }

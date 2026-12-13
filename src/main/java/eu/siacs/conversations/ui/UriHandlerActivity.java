@@ -137,7 +137,7 @@ public class UriHandlerActivity extends BaseActivity {
         intent.setData(stickers);
         intent.putExtra("tor", PreferenceManager.getDefaultSharedPreferences(getApplicationContext()).getBoolean("use_tor", getResources().getBoolean(R.bool.use_tor)));
         ContextCompat.startForegroundService(this, intent);
-        Toast.makeText(this, "Sticker download started", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.velo_sticker_download_started, Toast.LENGTH_SHORT).show();
         finish();
     }
 

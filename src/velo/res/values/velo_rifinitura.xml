@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Velo 0.63: rifinitura delle schermate -->
+<resources>
+    <string name="pref_category_engagement_notifications">What your contacts see</string>
+    <string name="store_media_only_in_cache">Keep photos and videos only inside Velo</string>
+    <string name="pref_store_media_in_cache">Keep photos and videos only inside Velo</string>
+    <string name="pref_create_backup_one_off_summary">Make a backup now</string>
+    <string name="pref_auto_send_recording">Auto-send voice messages</string>
+    <string name="velo_contact_details_title">Details</string>
+    <string name="velo_preview_voice">Voice message %1$s</string>
+    <string name="velo_attachments_failed">Some attachments could not be added. Try again?</string>
+    <string name="velo_sticker_saved">Sticker saved</string>
+    <string name="velo_folder_failed">Could not create the folder</string>
+    <string name="velo_qr_failed">Could not create the QR code</string>
+    <string name="velo_blocked_media_shown">Blocked media will be shown again</string>
+    <string name="velo_password_empty">The password cannot be empty</string>
+    <string name="velo_sticker_download_started">Sticker download started</string>
+    <string name="velo_mute_failed">Could not mute</string>
+    <string name="velo_unmute_failed">Could not unmute</string>
+    <plurals name="velo_participants">
+        <item quantity="one">%d participant</item>
+        <item quantity="other">%d participants</item>
+    </plurals>
+    <string name="velo_pin_empty">The PIN cannot be empty</string>
+    <string name="send_presence_updates">Show when I\'m online</string>
+    <string name="receive_presence_updates">See when they\'re online</string>
+    <string name="omemo2_fingerprint">Security code</string>
+    <string name="contact_uses_unverified_keys">Compare this code with your contact to make sure nobody is in the middle. The easiest way: scan their QR code.</string>
+    <string name="media_browser">Photos and files</string>
+</resources>

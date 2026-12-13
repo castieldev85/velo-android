@@ -1769,6 +1769,9 @@ public class ConversationsActivity extends XmppActivity
         final Conversation conversation = veloToolbarConversation();
         final boolean inChat = conversation != null;
         binding.toolbarTitle.setVisibility(View.VISIBLE);
+        // Velo 0.63: the toolbar ignores the pill's margin, so "Velo" and "Tor" touched: space on the title
+        binding.toolbarTitle.setPaddingRelative(0, 0,
+                inChat ? 0 : Math.round(12 * getResources().getDisplayMetrics().density), 0);
         binding.veloTorHome.setVisibility(inChat ? View.GONE : View.VISIBLE);
         binding.veloTorChat.setVisibility(inChat ? View.VISIBLE : View.GONE);
         final var status =
@@ -1950,7 +1953,7 @@ public class ConversationsActivity extends XmppActivity
                             binding.toolbarSubtitle.setVisibility(View.VISIBLE);
                         } else {
                             int size = users.size();
-                            binding.toolbarSubtitle.setText(getString(R.string.more_participants, size));
+                            binding.toolbarSubtitle.setText(getResources().getQuantityString(R.plurals.velo_participants, size, size));
                             binding.toolbarSubtitle.setVisibility(View.VISIBLE);
                         }
                     }
@@ -2031,7 +2034,7 @@ public class ConversationsActivity extends XmppActivity
                             binding.toolbarSubtitle.setVisibility(View.VISIBLE);
                         } else {
                             int size = users.size();
-                            binding.toolbarSubtitle.setText(getString(R.string.more_participants, size));
+                            binding.toolbarSubtitle.setText(getResources().getQuantityString(R.plurals.velo_participants, size, size));
                             binding.toolbarSubtitle.setVisibility(View.VISIBLE);
                         }
                     }

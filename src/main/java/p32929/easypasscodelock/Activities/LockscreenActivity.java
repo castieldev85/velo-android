@@ -171,7 +171,7 @@ public class LockscreenActivity extends LockscreenHandler implements ActivityCha
                 FileHelper.zero(savedPass);
             } else if (status.equals(setStatus)) {
                 if (currentPass.length == 0) {
-                    Toast.makeText(this, "Password cannot be empty", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.velo_pin_empty, Toast.LENGTH_SHORT).show();
                 } else if (currentPass.length < eu.siacs.conversations.velo.VeloPinGuard.MIN_LENGTH) {
                     clearPassBuffer();
                     Toast.makeText(this, R.string.velo_pin_too_short, Toast.LENGTH_LONG).show();
@@ -203,7 +203,7 @@ public class LockscreenActivity extends LockscreenHandler implements ActivityCha
                 final String savedPassStr = EasylockSP.getString("password", null);
                 final char[] savedPass = savedPassStr == null ? null : savedPassStr.toCharArray();
                 if (currentPass.length == 0) {
-                    Toast.makeText(this, "Password cannot be empty", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.velo_pin_empty, Toast.LENGTH_SHORT).show();
                 } else if (currentPass.length < eu.siacs.conversations.velo.VeloPinGuard.MIN_LENGTH) {
                     clearPassBuffer();
                     Toast.makeText(this, R.string.velo_pin_too_short, Toast.LENGTH_LONG).show();
@@ -251,7 +251,7 @@ public class LockscreenActivity extends LockscreenHandler implements ActivityCha
                 FileHelper.zero(savedPass);
             } else if (status.equals(changeStatus1)) {
                 if (currentPass.length == 0) {
-                    Toast.makeText(this, "Password cannot be empty", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.velo_pin_empty, Toast.LENGTH_SHORT).show();
                 } else if (currentPass.length < eu.siacs.conversations.velo.VeloPinGuard.MIN_LENGTH) {
                     clearPassBuffer();
                     Toast.makeText(this, R.string.velo_pin_too_short, Toast.LENGTH_LONG).show();

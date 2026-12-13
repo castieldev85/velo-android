@@ -120,3 +120,21 @@
 -keep,allowoptimization,allowshrinking,allowobfuscation class <3>
 
 -keepattributes *Annotation*,SourceFile,LineNumberTable
+
+# Velo 0.63 (R8 back on): keep whole every library that native code or reflection reaches by
+# name. Shrinking only drops what is never used; these stay exactly as they were without R8.
+-keep class org.signal.** { *; }
+-keep class org.bouncycastle.** { *; }
+-keep class org.conscrypt.** { *; }
+-keep class org.torproject.** { *; }
+-keep class net.zetetic.** { *; }
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
+-keep class org.minidns.** { *; }
+# all of Velo's own source tree stays whole too
+-keep class com.zomato.** { *; }
+-keep class de.gultsch.** { *; }
+-keep class de.madebyevan.** { *; }
+-keep class p32929.easypasscodelock.** { *; }
+-dontwarn java.awt.**

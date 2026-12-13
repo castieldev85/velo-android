@@ -6,7 +6,7 @@
     <string name="dane_pin_reset_title">Ne plus exiger DANE ?</string>
     <string name="dane_pin_reset_message">%s prouvait son certificat avec DNSSEC/DANE, ce compte ne se connecte donc qu\'avec DANE. Cette preuve est maintenant absente. Cela peut signifier que quelqu\'un sur votre réseau manipule le DNS, ou que le serveur n\'utilise plus DANE. Ne continuez que si vous êtes sûr qu\'il s\'agit du bon serveur, par exemple après avoir demandé à son administrateur ou depuis un réseau de confiance.</string>
     <string name="dane_pin_reset_confirm">Se connecter sans DANE</string>
-    <string name="pref_auto_send_recording">Envoi automatique des enregistrements</string>
+    <string name="pref_auto_send_recording">Envoi automatique des vocaux</string>
     <string name="pref_auto_send_recording_summary">Envoie les messages vocaux automatiquement à la fin de l\'enregistrement.</string>
     <string name="qr_code_web_link">Lien web dans le code QR</string>
     <string name="qr_code_web_link_lookup">Ce code QR pointe vers un site web :\n\n%s\n\nLe contacter pour chercher une adresse XMPP ?</string>
@@ -64,8 +64,8 @@
     <string name="pref_notifications_summary">Son, vibration, sonnerie</string>
     <string name="pref_attachments">Données et médias</string>
     <string name="pref_attachments_summary">Téléchargement automatique, qualité des photos et vidéos</string>
-    <string name="velo_encrypted_omemo2">Chiffré avec OMEMO2 post-quantique</string>
-    <string name="velo_encrypted_omemo">Chiffré avec OMEMO</string>
+    <string name="velo_encrypted_omemo2">Chiffré</string>
+    <string name="velo_encrypted_omemo">Chiffré (ancien)</string>
     <string name="velo_theme_oceano">Océan</string>
     <string name="velo_theme_lavanda">Lavande</string>
     <string name="velo_theme_ciliegio">Cerisier</string>
@@ -150,7 +150,7 @@
     <string name="velo_server_name">Serveur</string>
     <string name="velo_whats_new_title">Nouveautés de Velo %s</string>
     <string name="velo_whats_new_ok">Compris</string>
-    <string name="velo_whats_new_text">Velo 0.61.0 : un démarrage plus simple et un chiffrement plus solide.\n• Créer un compte montre maintenant chaque étape et les secondes qui passent : Tor, serveur, vérification anti-robot. Si le réseau bloque Tor, Velo le dit et propose Réessayer.\n• Passer à un nouveau téléphone : le code à saisir à la main est plus court et groupé par quatre, et un compteur indique quelle part de la clé tu as saisie.\n• Chiffrement : une discussion dont les clés sont en conflit se répare toute seule, et Velo ne répond plus aux messages chiffrés d\'inconnus ou aux clés abîmées.\n• Corrigé un plantage avec les images sans extension.</string>
+    <string name="velo_whats_new_text">Velo 0.63.0 : plus légère, plus stable, plus soignée.\n• L\'app pèse environ 27 Mo de moins et utilise les emoji de ton téléphone.\n• Plus de blocage la première fois que tu ouvres Velo.\n• Les messages vocaux sont enregistrés dans un format plus compatible : ils ne sont plus coupés ni muets.\n• Si la connexion se bloque, Velo la répare maintenant en quelques secondes au lieu de plusieurs minutes.\n• Beaucoup d\'écrans ont des mots plus clairs, et les textes restés en anglais sont maintenant traduits.</string>
     <string name="velo_invite_title">Invitation</string>
     <string name="velo_invite_have">J\'ai une invitation</string>
     <string name="velo_invite_invalid_title">Ce n\'est pas une invitation Velo</string>

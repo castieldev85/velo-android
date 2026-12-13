@@ -35,7 +35,8 @@ public class ChannelDiscoveryService {
 
     private final XmppConnectionService service;
 
-    private MuclumbusService muclumbusService;
+    // Velo 0.63: set from a background thread at startup (see XmppConnectionService.onCreate)
+    private volatile MuclumbusService muclumbusService;
 
     private final Cache<String, List<Room>> cache;
 

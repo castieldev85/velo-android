@@ -14,21 +14,21 @@ public class VeloStuckGuardTest {
     @Test
     public void waitsAMinuteBeforeRepairing() {
         assertEquals(VeloStuckGuard.Action.NONE,
-                VeloStuckGuard.decide(T, T - 59_000, 0, 0, true, false));
-        assertEquals(VeloStuckGuard.Action.RESTART_TOR,
-                VeloStuckGuard.decide(T, T - 60_000, 0, 0, true, false));
+                VeloStuckGuard.decide(T, T - 59_000, 0, 0, true, false, 0));
+        assertEquals(VeloStuckGuard.Action.NEW_CIRCUITS,
+                VeloStuckGuard.decide(T, T - 60_000, 0, 0, true, false, 0));
     }
 
     @Test
     public void neverWhileTorIsStarting() {
         assertEquals(VeloStuckGuard.Action.NONE,
-                VeloStuckGuard.decide(T, T - 600_000, 0, 0, false, false));
+                VeloStuckGuard.decide(T, T - 600_000, 0, 0, false, false, 0));
     }
 
     @Test
     public void anotherProfileOnlineKeepsTor() {
         assertEquals(VeloStuckGuard.Action.RECONNECT,
-                VeloStuckGuard.decide(T, T - 120_000, 0, 0, true, true));
+                VeloStuckGuard.decide(T, T - 120_000, 0, 0, true, true, 0));
     }
 
     @Test
@@ -40,12 +40,32 @@ public class VeloStuckGuardTest {
         assertEquals(60 * 60_000L, VeloStuckGuard.gap(10));
         // one repair 4 minutes ago: wait; 5 minutes: repair again
         assertEquals(VeloStuckGuard.Action.NONE,
-                VeloStuckGuard.decide(T, T - 120_000, T - 240_000, 1, true, false));
-        assertEquals(VeloStuckGuard.Action.RESTART_TOR,
-                VeloStuckGuard.decide(T, T - 120_000, T - 300_000, 1, true, false));
+                VeloStuckGuard.decide(T, T - 120_000, T - 240_000, 1, true, false, 0));
+        assertEquals(VeloStuckGuard.Action.NEW_CIRCUITS,
+                VeloStuckGuard.decide(T, T - 120_000, T - 300_000, 1, true, false, 0));
         // two in a row: now 10 minutes
         assertEquals(VeloStuckGuard.Action.NONE,
-                VeloStuckGuard.decide(T, T - 120_000, T - 300_000, 2, true, false));
+                VeloStuckGuard.decide(T, T - 120_000, T - 300_000, 2, true, false, 0));
+    }
+
+    @Test
+    public void firstNewCircuitsThenTorAfterTwoMinutes() {
+        // step 1 done 119 s ago: wait; 120 s: restart Tor, without waiting for the 5-minute gap
+        assertEquals(VeloStuckGuard.Action.NONE,
+                VeloStuckGuard.decide(T, T - 119_000, T - 119_000, 1, true, false, T - 119_000));
+        assertEquals(VeloStuckGuard.Action.RESTART_TOR,
+                VeloStuckGuard.decide(T, T - 120_000, T - 120_000, 1, true, false, T - 120_000));
+        // Tor not ready (it is starting): never
+        assertEquals(VeloStuckGuard.Action.NONE,
+                VeloStuckGuard.decide(T, T - 600_000, T - 600_000, 1, false, false, T - 600_000));
+    }
+
+    @Test
+    public void anotherProfileOnlineNeverRestartsTor() {
+        assertEquals(VeloStuckGuard.Action.NONE,
+                VeloStuckGuard.decide(T, T - 30_000, T - 200_000, 1, true, true, T - 200_000));
+        assertEquals(VeloStuckGuard.Action.RECONNECT,
+                VeloStuckGuard.decide(T, T - 60_000, T - 300_000, 1, true, true, T - 300_000));
     }
 
     @Test

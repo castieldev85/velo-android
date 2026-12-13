@@ -229,6 +229,8 @@ public class SecuritySettingsFragment extends XmppPreferenceFragment {
             return;
         }
         EasylockSP.init(requireContext());
+        // Velo 0.63: greyed out until the app lock is on
+        preference.setEnabled(EasylockSP.getString("password", null) != null);
         if (EasylockSP.getString("password", null) == null) {
             preference.setSummary(R.string.velo_panic_needs_lock);
         } else {
@@ -252,6 +254,7 @@ public class SecuritySettingsFragment extends XmppPreferenceFragment {
         EasylockSP.init(requireContext());
         final boolean lock = EasylockSP.getString("password", null) != null;
         final boolean panic = lock && EasylockSP.getString(EasylockSP.PANIC_PASSWORD, null) != null;
+        preference.setEnabled(lock); // Velo 0.63: greyed out until the app lock is on
         preference.setSummary(
                 !lock ? R.string.velo_panic_needs_lock
                         : panic ? R.string.velo_panic_summary_on : R.string.velo_panic_summary_off);
@@ -482,7 +485,7 @@ public class SecuritySettingsFragment extends XmppPreferenceFragment {
             confirmInput.getText().getChars(0, confirmInput.length(), confirm, 0);
 
             if (password.length == 0) {
-                Toast.makeText(requireContext(), "Password cannot be empty", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.velo_password_empty, Toast.LENGTH_SHORT).show();
             } else if (password.length < 8) {
                 Toast.makeText(requireContext(), R.string.toast_db_password_error_too_short, Toast.LENGTH_SHORT).show();
             } else if (CryptoHelper.isEqual(password, confirm)) {

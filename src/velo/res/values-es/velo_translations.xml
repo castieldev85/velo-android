@@ -11,7 +11,7 @@
     <string name="dane_pin_reset_title">¿Dejar de exigir DANE?</string>
     <string name="dane_pin_reset_message">%s demostraba su certificado con DNSSEC/DANE, así que esta cuenta solo se conecta con DANE. Ahora esa prueba falta. Puede significar que alguien en tu red está manipulando el DNS, o que el servidor ha dejado de usar DANE. Continúa solo si estás seguro de que es el servidor correcto, por ejemplo tras preguntar a su administrador o desde una red de confianza.</string>
     <string name="dane_pin_reset_confirm">Conectar sin DANE</string>
-    <string name="pref_auto_send_recording">Enviar grabaciones automáticamente</string>
+    <string name="pref_auto_send_recording">Envío automático de audios</string>
     <string name="pref_auto_send_recording_summary">Envía los mensajes de voz automáticamente al terminar de grabar.</string>
     <string name="qr_code_web_link">Enlace web en el código QR</string>
     <string name="qr_code_web_link_lookup">Este código QR apunta a un sitio web:\n\n%s\n\n¿Contactarlo para buscar una dirección XMPP?</string>
@@ -69,8 +69,8 @@
     <string name="pref_notifications_summary">Sonido, vibración, tono de llamada</string>
     <string name="pref_attachments">Datos y multimedia</string>
     <string name="pref_attachments_summary">Descarga automática, calidad de fotos y vídeos</string>
-    <string name="velo_encrypted_omemo2">Cifrado con OMEMO2 poscuántico</string>
-    <string name="velo_encrypted_omemo">Cifrado con OMEMO</string>
+    <string name="velo_encrypted_omemo2">Cifrado</string>
+    <string name="velo_encrypted_omemo">Cifrado (antiguo)</string>
     <string name="velo_theme_oceano">Océano</string>
     <string name="velo_theme_lavanda">Lavanda</string>
     <string name="velo_theme_ciliegio">Cerezo</string>
@@ -155,7 +155,7 @@
     <string name="velo_server_name">Servidor</string>
     <string name="velo_whats_new_title">Novedades de Velo %s</string>
     <string name="velo_whats_new_ok">Entendido</string>
-    <string name="velo_whats_new_text">Velo 0.61.0: un inicio más fácil y un cifrado más robusto.\n• Crear una cuenta ahora muestra cada paso y los segundos que pasan: Tor, servidor, comprobación anti-robot. Si la red bloquea Tor, Velo lo dice y ofrece Reintentar.\n• Pasar a un teléfono nuevo: el código que se escribe a mano es más corto y va en grupos de cuatro, y un contador indica cuánto de la clave has escrito.\n• Cifrado: un chat con claves en conflicto se repara solo, y Velo ya no responde a mensajes cifrados de desconocidos o con claves dañadas.\n• Corregido un cierre con las imágenes sin extensión.</string>
+    <string name="velo_whats_new_text">Velo 0.63.0: más ligera, más estable, más ordenada.\n• La app ocupa unos 27 MB menos y usa los emojis de tu teléfono.\n• Se acabó el bloqueo la primera vez que abres Velo.\n• Los mensajes de voz se graban en un formato más compatible: ya no salen cortados ni mudos.\n• Si la conexión se atasca, Velo ahora la repara en segundos en lugar de minutos.\n• Muchas pantallas tienen palabras más claras y los textos que seguían en inglés ya están traducidos.</string>
     <string name="velo_invite_title">Invitación</string>
     <string name="velo_invite_have">Tengo una invitación</string>
     <string name="velo_invite_invalid_title">No es una invitación de Velo</string>

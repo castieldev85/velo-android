@@ -121,7 +121,7 @@
     <string name="how_the_xmpp_network_works">Come funziona la rete XMPP</string>
     <string name="show_avatar">Mostra avatar</string>
     <string name="block_avatar">Blocca avatar</string>
-    <string name="store_media_only_in_cache">Salva i media nella memoria interna nascosta</string>
+    <string name="store_media_only_in_cache">Tieni foto e video solo dentro Velo</string>
     <string name="cant_open_file">Impossibile aprire il file</string>
     <string name="encryption">Cifratura</string>
     <string name="choose_widget">Scegli widget</string>
@@ -315,7 +315,7 @@
     <string name="could_not_modify_call">Impossibile modificare la chiamata</string>
     <string name="clear_blocked_media">Svuota i media bloccati</string>
     <string name="voice_message_codec">Codec dei messaggi vocali</string>
-    <string name="pref_auto_send_recording">Invio automatico delle registrazioni</string>
+    <string name="pref_auto_send_recording">Invio automatico dei vocali</string>
     <string name="pref_auto_send_recording_summary">Invia i messaggi vocali appena finisci di registrare.</string>
     <string name="always_accept_when_unmetered">Accetta sempre su reti senza limiti di traffico</string>
     <string name="pref_auto_accept_unmetered_summary">Non applicare il limite di dimensione qui sopra sulle reti senza limiti di traffico</string>
@@ -408,7 +408,7 @@
     <string name="pref_swipe_to_archive_summary">Scorri a sinistra o a destra nell\'elenco delle chat per archiviare una chat</string>
     <string name="set_preferences_title">Imposta le preferenze</string>
     <string name="set_preferences_summary">Qui puoi cambiare, prima di accedere, alcune impostazioni importanti per la privacy e la sicurezza. Potrai cambiarle di nuovo dopo l\'accesso.</string>
-    <string name="pref_store_media_in_cache">Salva i media nella memoria interna nascosta</string>
+    <string name="pref_store_media_in_cache">Tieni foto e video solo dentro Velo</string>
     <string name="account_chooser_heading">Scegli il tipo di account</string>
     <string name="free_account_card_title">Account XMPP gratuito</string>
     <string name="free_account_card_body">Account solo chat su un server pubblico gestito da un fornitore XMPP indipendente.</string>

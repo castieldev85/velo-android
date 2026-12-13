@@ -254,14 +254,14 @@ public final class MucDetailsContextMenuHelper {
             if (activity.xmppConnectionService.muteMucUser(user)) {
                 activity.xmppConnectionService.updateConversationUi();
             } else {
-                Toast.makeText(activity, "Failed to mute", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, R.string.velo_mute_failed, Toast.LENGTH_SHORT).show();
             }
             return true;
         } else if (menuId == R.id.action_unmute_participant) {
             if (activity.xmppConnectionService.unmuteMucUser(user)) {
                 activity.xmppConnectionService.updateConversationUi();
             } else {
-                Toast.makeText(activity, "Failed to unmute", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, R.string.velo_unmute_failed, Toast.LENGTH_SHORT).show();
             }
             return true;
         } else if (menuId == R.id.start_conversation) {

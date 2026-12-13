@@ -143,14 +143,16 @@ public class ListItemAdapter extends ArrayAdapter<ListItem> {
 			viewHolder.flowWidget.setReferencedIds(Ints.toArray(viewIdBuilder.build()));
 		}
 		final Jid jid = item.getJid();
-		if (jid != null) {
+		// Velo 0.63: a group's address is a random code, meaningless to people
+		if (jid != null && !(item instanceof eu.siacs.conversations.entities.Bookmark)) {
 			viewHolder.jid.setVisibility(View.VISIBLE);
 			// Velo: mostra solo il nome utente, mai il dominio del server.
 			viewHolder.jid.setText(eu.siacs.conversations.velo.VeloNames.of(jid));
 		} else {
 			viewHolder.jid.setVisibility(View.GONE);
 		}
-		if (activity.xmppConnectionService != null && activity.xmppConnectionService.getBooleanPreference("show_own_accounts", R.bool.show_own_accounts)) {
+		// Velo 0.63: only with more than one account
+		if (activity.xmppConnectionService != null && activity.xmppConnectionService.getAccounts().size() > 1 && activity.xmppConnectionService.getBooleanPreference("show_own_accounts", R.bool.show_own_accounts)) {
 			viewHolder.account.setVisibility(View.VISIBLE);
 			// Velo: solo il nome utente dell'account, mai il dominio.
 			final Jid ownJid = item.getAccount().getJid();

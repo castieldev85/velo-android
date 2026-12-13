@@ -32,11 +32,18 @@ import eu.siacs.conversations.xmpp.XmppConnection;
  * one is, Tor works and only the stuck profile starts over). Each repair is written to a small
  * file that survives a force stop, shown and copied as text in Diagnostics: the release blocks
  * screenshots, and the user may have only that phone. No names, servers or addresses are written.
+ *
+ * <p>Velo 0.63: in steps. With one profile the old repair always restarted Tor, even when Tor was
+ * healthy for hours, and the phone then came back only 5-10 minutes later (diagnostics of a real
+ * phone, 05-12/12/2026). Now the first step only asks Tor for new circuits and starts the
+ * connection over; Tor is restarted only if the profile is still stuck two minutes later.
  */
 public final class VeloStuckGuard {
 
     /** Stuck for this long, with Tor ready, before Velo repairs. */
     static final long STUCK_MS = 60_000L;
+    /** Still stuck this long after the first step (new circuits): restart Tor. */
+    static final long STEP_TWO_MS = 2 * 60_000L;
     /** First gap between repairs; it doubles while the profile stays offline, up to MAX_GAP_MS. */
     static final long MIN_GAP_MS = 5 * 60_000L;
     static final long MAX_GAP_MS = 60 * 60_000L;
@@ -46,6 +53,9 @@ public final class VeloStuckGuard {
 
     private static final Map<String, Long> notOnlineSince = new HashMap<>();
     private static final Map<String, Long> repairedAt = new HashMap<>();
+    private static final Map<String, Action> repairedWith = new HashMap<>();
+    /** When the first step (new circuits) was done for a profile in this episode. */
+    private static final Map<String, Long> stepOneAt = new HashMap<>();
     private static long lastRepair = 0;
     private static int repairsInARow = 0;
 
@@ -55,6 +65,7 @@ public final class VeloStuckGuard {
     enum Action {
         NONE,
         RECONNECT,
+        NEW_CIRCUITS,
         RESTART_TOR
     }
 
@@ -74,14 +85,22 @@ public final class VeloStuckGuard {
             final long last,
             final int repairs,
             final boolean torReady,
-            final boolean anotherOnline) {
-        if (since <= 0 || now - since < STUCK_MS || !torReady) {
+            final boolean anotherOnline,
+            final long stepOne) {
+        if (since <= 0 || !torReady) {
+            return Action.NONE;
+        }
+        if (stepOne > 0 && !anotherOnline) {
+            // first step done and still not online: second step after STEP_TWO_MS
+            return now - stepOne >= STEP_TWO_MS ? Action.RESTART_TOR : Action.NONE;
+        }
+        if (now - since < STUCK_MS) {
             return Action.NONE;
         }
         if (last > 0 && now - last < gap(repairs)) {
             return Action.NONE;
         }
-        return anotherOnline ? Action.RECONNECT : Action.RESTART_TOR;
+        return anotherOnline ? Action.RECONNECT : Action.NEW_CIRCUITS;
     }
 
     /**
@@ -94,11 +113,14 @@ public final class VeloStuckGuard {
         final long now = SystemClock.elapsedRealtime();
         if (account.getStatus() == Account.State.ONLINE) {
             notOnlineSince.remove(key);
+            stepOneAt.remove(key);
             final Long repaired = repairedAt.remove(key);
+            final Action with = repairedWith.remove(key);
             if (repaired != null) {
                 repairsInARow = 0;
                 append(service, timestamp() + "  profile " + index(service, account)
-                        + ": online again " + seconds(now - repaired) + " after the repair");
+                        + ": online again " + seconds(now - repaired) + " after the repair ("
+                        + stepName(with) + ")");
             }
             return false;
         }
@@ -114,20 +136,47 @@ public final class VeloStuckGuard {
             }
         }
         final boolean torReady = VeloTor.isReady(service);
-        final Action action = decide(now, seen, lastRepair, repairsInARow, torReady, anotherOnline);
+        final Long stepOne = stepOneAt.get(key);
+        final Action action = decide(
+                now, seen, lastRepair, repairsInARow, torReady, anotherOnline,
+                stepOne == null ? 0 : stepOne);
         if (action == Action.NONE) {
             return false;
         }
         lastRepair = now;
         repairsInARow++;
         repairedAt.put(key, now);
+        repairedWith.put(key, action);
         notOnlineSince.put(key, now);
-        append(service, describe(service, account, now - seen, action));
-        Log.d(Config.LOGTAG, "VeloStuckGuard: profile stuck for " + (now - seen) + " ms, " + action);
-        if (action == Action.RESTART_TOR) {
-            VeloTor.restart(service);
+        if (action == Action.NEW_CIRCUITS) {
+            stepOneAt.put(key, now);
+        } else {
+            stepOneAt.remove(key);
+        }
+        final long stuckMs = now - (action == Action.RESTART_TOR && stepOne != null ? stepOne : seen);
+        Log.d(Config.LOGTAG, "VeloStuckGuard: profile stuck for " + stuckMs + " ms, " + action);
+        final Runnable work = () -> {
+            // Tor's control channel: never on the main thread
+            append(service, describe(service, account, stuckMs, action));
+            if (action == Action.NEW_CIRCUITS) {
+                VeloTor.newCircuits(service);
+            } else if (action == Action.RESTART_TOR) {
+                VeloTor.restart(service);
+            }
+        };
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            new Thread(work, "velo-stuck-repair").start();
+        } else {
+            work.run();
         }
         return true;
+    }
+
+    private static String stepName(@Nullable final Action action) {
+        if (action == Action.NEW_CIRCUITS) return "step 1: new Tor circuits";
+        if (action == Action.RESTART_TOR) return "step 2: Tor restarted";
+        if (action == Action.RECONNECT) return "connection started over";
+        return "?";
     }
 
     /** No internet: the wait starts again when the network is back. */
@@ -155,7 +204,7 @@ public final class VeloStuckGuard {
         }
         out.append("tor: ").append(VeloTor.statusText(service))
                 .append(", ready for ").append(seconds(VeloTor.readyForMs()))
-                .append(", circuits ").append(VeloTor.circuits(service)).append('\n');
+                .append(", circuits ").append(VeloTor.circuitsNow(service)).append('\n');
         out.append("other profile online: ").append(action == Action.RECONNECT ? "yes" : "no").append('\n');
         out.append("network: ").append(network(service)).append('\n');
         final PowerManager power = (PowerManager) service.getSystemService(Context.POWER_SERVICE);
@@ -163,7 +212,10 @@ public final class VeloStuckGuard {
                 .append(power != null && power.isIgnoringBatteryOptimizations(service.getPackageName()) ? "off" : "on")
                 .append('\n');
         out.append("velo ").append(BuildConfig.VERSION_NAME).append('\n');
-        out.append("repair: ").append(action == Action.RESTART_TOR ? "Tor restarted and connection started over" : "connection started over");
+        out.append("repair: ").append(
+                action == Action.RESTART_TOR ? "step 2: Tor restarted and connection started over"
+                        : action == Action.NEW_CIRCUITS ? "step 1: new Tor circuits and connection started over"
+                        : "connection started over");
         return out.toString();
     }
 

@@ -1037,7 +1037,7 @@ public class EditAccountActivity extends OmemoActivity
             if (vcardString != null && !vcardString.isEmpty()) {
                 showQrCodeDialog(vcardString);
             } else {
-                Toast.makeText(this, "No profile data to generate QR", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.velo_qr_failed, Toast.LENGTH_SHORT).show();
             }
         });
         final var preferences = getPreferences();
@@ -2872,7 +2872,7 @@ public class EditAccountActivity extends OmemoActivity
 
         } catch (Exception e) {
             eu.siacs.conversations.velo.Log.w(eu.siacs.conversations.Config.LOGTAG, e);
-            Toast.makeText(this, "Failed to generate QR Code", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.velo_qr_failed, Toast.LENGTH_SHORT).show();
         }
     }
 }

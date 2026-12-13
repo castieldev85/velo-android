@@ -96,7 +96,8 @@ public class ConversationAdapter
             viewHolder.binding.conversationName.setText(name);
         }
 
-        if (activity.xmppConnectionService != null && activity.xmppConnectionService.getBooleanPreference("show_own_accounts", R.bool.show_own_accounts)) {
+        // Velo 0.63: only with more than one account (the setting stays on after removing one)
+        if (activity.xmppConnectionService != null && activity.xmppConnectionService.getAccounts().size() > 1 && activity.xmppConnectionService.getBooleanPreference("show_own_accounts", R.bool.show_own_accounts)) {
             viewHolder.binding.account.setVisibility(View.VISIBLE);
             viewHolder.binding.account.setText(eu.siacs.conversations.velo.VeloNames.of(conversation.getAccount())); // Velo: no domain
         } else {
@@ -225,13 +226,18 @@ public class ConversationAdapter
                             activity.xmppConnectionService,
                             message,
                             viewHolder.binding.conversationLastmsg.getCurrentTextColor());
+            // Velo 0.63: a voice message gets words next to its icon ("Voice message 0:26"), not the icon alone
+            final String voice = voicePreview(message);
             if (showPreviewText) {
                 viewHolder.binding.conversationLastmsg.setText(UIHelper.shorten(preview.first));
             } else {
                 viewHolder.binding.conversationLastmsgImg.setContentDescription(preview.first);
+                if (voice != null) {
+                    viewHolder.binding.conversationLastmsg.setText(voice);
+                }
             }
             viewHolder.binding.conversationLastmsg.setVisibility(
-                    showPreviewText ? View.VISIBLE : View.GONE);
+                    showPreviewText || voice != null ? View.VISIBLE : View.GONE);
             if (preview.second) {
                 if (isRead) {
                     viewHolder.binding.conversationLastmsg.setTypeface(notoItalic);
@@ -471,5 +477,18 @@ public class ConversationAdapter
             this.lastmsgTextColors = binding.conversationLastmsg.getTextColors();
             binding.getRoot().setLongClickable(true);
         }
+    }
+
+    /** Velo 0.63: "Voice message 0:26" for an audio file with a known length, else null. */
+    @androidx.annotation.Nullable
+    private String voicePreview(final Message message) {
+        final String mime = message.getMimeType();
+        final Message.FileParams params = message.getFileParams();
+        if (message.isDeleted() || mime == null || !mime.startsWith("audio/") || params == null || params.runtime <= 0) {
+            return null;
+        }
+        final int seconds = Math.round(params.runtime / 1000f);
+        final String length = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+        return activity.getString(R.string.velo_preview_voice, length);
     }
 }

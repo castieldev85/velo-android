@@ -804,7 +804,7 @@ public class ContactDetailsActivity extends OmemoActivity
         }
         if (binding.editTags.getVisibility() != View.GONE) return;
         invalidateOptionsMenu();
-        setTitle(R.string.action_contact_details);
+        setTitle(R.string.velo_contact_details_title); // Velo 0.63: fits the bar
         if (contact.showInRoster()) {
             binding.archiveContactButton.setVisibility(View.VISIBLE);
             binding.archiveContactButton.setText(getString(R.string.action_archive_chat));

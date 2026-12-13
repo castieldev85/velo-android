@@ -979,7 +979,7 @@
     <string name="detect_mim">Oblige la liaison du canal</string>
     <string name="detect_mim_summary">La liaison du canal peut permettre de détecter les attaques de l\'homme du milieu</string>
     <string name="pref_keyboard_options">Clavier</string>
-    <string name="pref_create_backup_one_off_summary">Créer une sauvegarde ponctuelle</string>
+    <string name="pref_create_backup_one_off_summary">Faire une sauvegarde maintenant</string>
     <string name="pref_backup_recurring">Créer une sauvegarde récurrente</string>
     <string name="barcode_does_not_contain_fingerprints_for_this_chat">Le code-barre ne contient pas les empreintes pour cette conversation.</string>
     <string name="corresponding_chats_closed">Les conversations correspondantes ont été archivés.</string>
@@ -991,7 +991,7 @@
     <string name="pref_summary_security">Chiffrement de bout en bout, confiance aveugle avant vérification, détection des attaques de l\'homme du milieu</string>
     <string name="pref_category_operating_system">Système d\'exploitation</string>
     <string name="unsupported_operation">Opération pas encore supportée</string>
-    <string name="pref_category_engagement_notifications">Notifications d\'utilisation</string>
+    <string name="pref_category_engagement_notifications">Ce que voient vos contacts</string>
     <string name="pref_up_long_summary">En agissant en tant que distributeur UnifiedPush, la connexion XMPP persistante, fiable et économique en batterie sera utilisée pour communiquer avec d\'autres applications compatibles comme Tusky, Ltt.rs, FluffyChat et d\'autres encore.</string>
     <string name="pref_fullscreen_notification">Notifications en plein écran</string>
     <string name="pref_fullscreen_notification_summary">Autoriser cette application à afficher une notification en plein écran lors d\'un appel entrant lorsque l\'appareil est verrouillé.</string>
@@ -1052,7 +1052,7 @@
     <string name="show_avatar">Afficher l\'image de profil</string>
     <string name="cant_open_file">Impossible d\'ouvrir le fichier</string>
     <string name="encryption">Chiffrement</string>
-    <string name="store_media_only_in_cache">Stocker les médias uniquement en mémoire cache</string>
+    <string name="store_media_only_in_cache">Garder photos et vidéos seulement dans Velo</string>
     <string name="choose_widget">Choisir un widget</string>
     <string name="pref_show_mappreview_inside">Afficher l\'aperçu des cartes</string>
     <string name="pref_show_mappreview_inside_summary">Charger un aperçu des cartes dans la discussion, une connection au serveur velo sera établie.</string>
@@ -1364,7 +1364,7 @@
     <string name="pref_swipe_to_archive_summary">Glissez à gauche ou à droite dans la liste des discussions pour archiver une discussion</string>
     <string name="set_preferences_title">Définir les préférences</string>
     <string name="set_preferences_summary">Ici vous pouvez changer certains des paramètres par défaut les plus importants avant de vous connecter pour améliorer votre vie privée et votre sécurité. Vous pourrez les changer à nouveau une fois connecté.</string>
-    <string name="pref_store_media_in_cache">Par défaut, le système stocke les médias uniquement dans le cache.</string>
+    <string name="pref_store_media_in_cache">Garder photos et vidéos seulement dans Velo</string>
     <string name="clients_may_not_support_av">Le client XMPP de votre contact ne prend peut-être pas en charge les appels audio/vidéo.</string>
     <string name="pref_align_start">Messages alignés à gauche</string>
     <string name="pref_align_start_summary">Affiche tous les messages, incluant ceux envoyés, sur la gauche pour un rendu uniforme.</string>

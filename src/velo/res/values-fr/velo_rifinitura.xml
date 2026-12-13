@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Velo 0.63: rifinitura delle schermate -->
+<resources>
+    <string name="velo_diagnostics_summary">État de la connexion et de Tor</string>
+    <string name="could_not_delete_file">Impossible de supprimer le fichier</string>
+    <string name="download_sticker_pack_title">Télécharger le pack d\'autocollants ?</string>
+    <string name="download_sticker_pack_text">Un lien veut ajouter un pack d\'autocollants. Il sera téléchargé depuis stickers.cheogram.com.</string>
+    <string name="webview_other_route_open">Une page est déjà ouverte par l\'autre réseau (Tor ou I2P). Fermez-la puis réessayez.</string>
+    <string name="shared_file_downloading">Téléchargement… %1$d%%</string>
+    <string name="shared_file_download_description">%1$s, %2$s. Télécharger</string>
+    <string name="shared_file_open_description">%1$s, %2$s. Ouvrir</string>
+    <string name="velo_contact_details_title">Détails</string>
+    <string name="velo_preview_voice">Vocal %1$s</string>
+    <string name="velo_attachments_failed">Certaines pièces jointes n\'ont pas été ajoutées. Réessayer ?</string>
+    <string name="velo_sticker_saved">Autocollant enregistré</string>
+    <string name="velo_folder_failed">Impossible de créer le dossier</string>
+    <string name="velo_qr_failed">Impossible de créer le code QR</string>
+    <string name="velo_blocked_media_shown">Les médias bloqués seront de nouveau affichés</string>
+    <string name="velo_password_empty">Le mot de passe ne peut pas être vide</string>
+    <string name="velo_sticker_download_started">Téléchargement des autocollants lancé</string>
+    <string name="velo_mute_failed">Impossible de couper le son</string>
+    <string name="velo_unmute_failed">Impossible de rétablir le son</string>
+    <plurals name="velo_participants">
+        <item quantity="one">%d participant</item>
+        <item quantity="many">%d participants</item>
+        <item quantity="other">%d participants</item>
+    </plurals>
+    <string name="velo_pin_empty">Le code PIN ne peut pas être vide</string>
+    <string name="send_presence_updates">Montrer quand je suis en ligne</string>
+    <string name="receive_presence_updates">Voir quand il ou elle est en ligne</string>
+    <string name="omemo2_fingerprint">Code de sécurité</string>
+    <string name="contact_uses_unverified_keys">Comparez ce code avec votre contact pour être sûr que personne ne s\'interpose. Le plus simple : scannez son code QR.</string>
+    <string name="media_browser">Photos et fichiers</string>
+</resources>

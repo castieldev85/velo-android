@@ -667,9 +667,9 @@ public class UIHelper {
 
     public static String filesizeToString(long size) {
         if (size > (1.5 * 1024 * 1024)) {
-            return Math.round(size * 1f / (1024 * 1024)) + " MiB";
+            return Math.round(size * 1f / (1024 * 1024)) + " MB";
         } else if (size >= 1024) {
-            return Math.round(size * 1f / 1024) + " KiB";
+            return Math.round(size * 1f / 1024) + " KB";
         } else {
             return size + " B";
         }

@@ -169,7 +169,9 @@ public abstract class XmppPreferenceFragment extends PreferenceFragmentCompat {
         }
         listPreference.setEntries(entries);
         listPreference.setEntryValues(entryValues);
-        final CharSequence staticSummary = listPreference.getSummary();
+        // Velo 0.63: with useSimpleSummaryProvider getSummary() is already the chosen value ("3 MB\n3 MB")
+        final CharSequence staticSummary =
+                listPreference.getSummaryProvider() == null ? listPreference.getSummary() : null;
         listPreference.setSummaryProvider(
                 new Preference.SummaryProvider<ListPreference>() {
                     @Nullable

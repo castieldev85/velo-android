@@ -258,9 +258,12 @@ public final class VeloStories {
 
     public static void pick(final XmppActivity activity, final Account account) {
         storyAccount = account.getUuid();
+        // Velo 0.63: the theme drew these two choices pale grey, as if switched off
+        final int color = com.google.android.material.color.MaterialColors.getColor(
+                activity, com.google.android.material.R.attr.colorOnSurface, android.graphics.Color.BLACK);
         final CharSequence[] items = {
-                activity.getString(R.string.velo_story_take_photo),
-                activity.getString(R.string.velo_story_from_gallery)};
+                veloColored(activity.getString(R.string.velo_story_take_photo), color),
+                veloColored(activity.getString(R.string.velo_story_from_gallery), color)};
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.velo_story_new)
                 .setItems(items, (d, which) -> {
@@ -271,6 +274,12 @@ public final class VeloStories {
                     }
                 })
                 .show();
+    }
+
+    private static CharSequence veloColored(final String text, final int color) {
+        final android.text.SpannableString s = new android.text.SpannableString(text);
+        s.setSpan(new android.text.style.ForegroundColorSpan(color), 0, s.length(), 0);
+        return s;
     }
 
     private static File captureFile(final XmppActivity activity) {

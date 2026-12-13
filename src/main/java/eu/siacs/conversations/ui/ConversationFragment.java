@@ -1999,7 +1999,7 @@ public class ConversationFragment extends XmppFragment
                                 if (!i.hasNext()) messageSent();
                             } catch (final java.util.ConcurrentModificationException e) {
                                 // Abort, leave any unsent attachments alone for the user to try again
-                                Toast.makeText(activity, "Sometimes went wrong with some attachments. Try again?", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(activity, R.string.velo_attachments_failed, Toast.LENGTH_SHORT).show();
                             }
                             mediaPreviewAdapter.notifyDataSetChanged();
                             toggleInputMethod();
@@ -5376,7 +5376,7 @@ public class ConversationFragment extends XmppFragment
         final DocumentFile df = DocumentFile.fromFile(new File(dirStickers, file.getName()));
         try {
             activity.xmppConnectionService.getFileBackend().copyFileToDocumentFile(activity, file, df);
-            Toast.makeText(activity, "Sticker saved", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, R.string.velo_sticker_saved, Toast.LENGTH_SHORT).show();
             LoadStickers();
         } catch (final FileBackend.FileCopyException e) {
             Toast.makeText(activity, e.getResId(), Toast.LENGTH_SHORT).show();
@@ -7781,13 +7781,22 @@ public class ConversationFragment extends XmppFragment
             mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.OPUS);
             mRecorder.setAudioEncodingBitRate(64000);
             mRecorder.setAudioSamplingRate(48000);
-        } else if ("aac".equals(userChosenCodec) || !Config.USE_OPUS_VOICE_MESSAGES) {
+        } else if ("aac".equals(userChosenCodec)) {
+            // explicit choice in settings: HE-AAC, small files
             outputFormat = MediaRecorder.OutputFormat.MPEG_4;
             mRecorder.setOutputFormat(outputFormat);
-            // Default for AAC sensitive devices
             mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.HE_AAC);
             mRecorder.setAudioSamplingRate(24_000);
             mRecorder.setAudioEncodingBitRate(28_000);
+        } else if (!Config.USE_OPUS_VOICE_MESSAGES) {
+            // Velo 0.63 default: plain AAC-LC 44.1 kHz / 64 kbps, as in Conversations. HE-AAC at
+            // 24 kHz (the old default for everyone) is only a workaround there for a few models
+            // on Android <= 13 and was linked to short/silent voice messages on some phones.
+            outputFormat = MediaRecorder.OutputFormat.MPEG_4;
+            mRecorder.setOutputFormat(outputFormat);
+            mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            mRecorder.setAudioSamplingRate(44_100);
+            mRecorder.setAudioEncodingBitRate(64_000);
         } else {
             outputFormat = MediaRecorder.OutputFormat.THREE_GPP;
             mRecorder.setOutputFormat(outputFormat);
@@ -8363,7 +8372,7 @@ public class ConversationFragment extends XmppFragment
                 Log.e("LoadStickers", "Failed to create stickers directory: " + dirStickers.getAbsolutePath());
                 // Optionally show a toast to the user on the UI thread
                 if (activity != null) {
-                    activity.runOnUiThread(() -> Toast.makeText(activity, "Failed to create stickers folder", Toast.LENGTH_SHORT).show());
+                    activity.runOnUiThread(() -> Toast.makeText(activity, R.string.velo_folder_failed, Toast.LENGTH_SHORT).show());
                 }
                 return;
             }
@@ -8433,7 +8442,7 @@ public class ConversationFragment extends XmppFragment
             if (!gifsDirectory.mkdirs()) {
                 Log.e("LoadGifs", "Failed to create GIFs directory: " + gifsDirectory.getAbsolutePath());
                 if (activity != null) {
-                    activity.runOnUiThread(() -> Toast.makeText(activity, "Failed to create GIFs folder", Toast.LENGTH_SHORT).show());
+                    activity.runOnUiThread(() -> Toast.makeText(activity, R.string.velo_folder_failed, Toast.LENGTH_SHORT).show());
                 }
                 return;
             }

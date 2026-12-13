@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Velo 0.63: rifinitura delle schermate -->
+<resources>
+    <string name="velo_diagnostics_summary">Estado de la conexión y de Tor</string>
+    <string name="could_not_delete_file">No se pudo eliminar el archivo</string>
+    <string name="download_sticker_pack_title">¿Descargar el paquete de stickers?</string>
+    <string name="download_sticker_pack_text">Un enlace quiere añadir un paquete de stickers. Se descargará de stickers.cheogram.com.</string>
+    <string name="webview_other_route_open">Ya hay una página abierta por la otra red (Tor o I2P). Ciérrala y vuelve a intentarlo.</string>
+    <string name="shared_file_downloading">Descargando… %1$d%%</string>
+    <string name="shared_file_download_description">%1$s, %2$s. Descargar</string>
+    <string name="shared_file_open_description">%1$s, %2$s. Abrir</string>
+    <string name="velo_contact_details_title">Detalles</string>
+    <string name="velo_preview_voice">Audio %1$s</string>
+    <string name="velo_attachments_failed">No se pudieron añadir algunos adjuntos. ¿Reintentar?</string>
+    <string name="velo_sticker_saved">Sticker guardado</string>
+    <string name="velo_folder_failed">No se pudo crear la carpeta</string>
+    <string name="velo_qr_failed">No se pudo crear el código QR</string>
+    <string name="velo_blocked_media_shown">Los archivos bloqueados se volverán a mostrar</string>
+    <string name="velo_password_empty">La contraseña no puede estar vacía</string>
+    <string name="velo_sticker_download_started">Descarga de stickers iniciada</string>
+    <string name="velo_mute_failed">No se pudo silenciar</string>
+    <string name="velo_unmute_failed">No se pudo reactivar el sonido</string>
+    <plurals name="velo_participants">
+        <item quantity="one">%d participante</item>
+        <item quantity="many">%d participantes</item>
+        <item quantity="other">%d participantes</item>
+    </plurals>
+    <string name="velo_pin_empty">El PIN no puede estar vacío</string>
+    <string name="send_presence_updates">Mostrar cuándo estoy en línea</string>
+    <string name="receive_presence_updates">Ver cuándo está en línea</string>
+    <string name="omemo2_fingerprint">Código de seguridad</string>
+    <string name="contact_uses_unverified_keys">Compara este código con tu contacto para asegurarte de que nadie se interpone. Lo más fácil: escanea su código QR.</string>
+    <string name="media_browser">Fotos y archivos</string>
+</resources>

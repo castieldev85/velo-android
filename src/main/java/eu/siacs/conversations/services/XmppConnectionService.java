@@ -2962,7 +2962,20 @@ public class XmppConnectionService extends Service {
         new Thread(() -> { emojiSearch = new EmojiSearch(appCtx); }, "emoji-init").start();
         pruneLegacyImportWorkOnce(appCtx);
         ThemeHelper.applyCustomColors(this);
-        mChannelDiscoveryService.initializeMuclumbusService();
+        // Velo 0.63: building the HTTP client reads and filters the whole system CA store, which
+        // blocked the main thread for seconds on slow phones (ANR at first start). The filtered
+        // trust manager is cached, so doing it here also warms it up for the XMPP connection.
+        new Thread(
+                        () -> {
+                            try {
+                                mChannelDiscoveryService.initializeMuclumbusService();
+                            } catch (final RuntimeException e) {
+                                // channel search stays off (service null); the app keeps going
+                                Log.w(Config.LOGTAG, "channel discovery init failed", e);
+                            }
+                        },
+                        "velo-muclumbus-init")
+                .start();
         this.destroyed = false;
         eu.siacs.conversations.velo.VeloPrivacy.migrate(getPreferences());
         // Velo: Tor INCORPORATO sempre attivo (processo isolato :tor, startService, try/catch).

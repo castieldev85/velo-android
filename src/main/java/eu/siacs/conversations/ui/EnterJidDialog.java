@@ -162,6 +162,7 @@ public class EnterJidDialog extends DialogFragment implements OnBackendConnected
         }
 
         DelayedHintHelper.setHint(R.string.velo_contact_name_hint, binding.jid);
+        binding.jidLayout.setHint(R.string.velo_contact_name_hint);
 
         final String account = getArguments().getString(ACCOUNT_KEY);
         if (Strings.isNullOrEmpty(account)) {
@@ -549,7 +550,7 @@ public class EnterJidDialog extends DialogFragment implements OnBackendConnected
             if(i == 0) {
                 binding.jid.setThreshold(1);
                 binding.jid.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS | InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE);
-                binding.jidLayout.setHint(R.string.account_settings_jabber_id);
+                binding.jidLayout.setHint(R.string.velo_contact_name_hint);
 
                 if(binding.jid.hasFocus()) {
                     binding.jid.setHint(R.string.velo_contact_name_hint);

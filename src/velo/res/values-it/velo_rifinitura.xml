@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Velo 0.63: rifinitura delle schermate -->
+<resources>
+    <string name="could_not_delete_file">Impossibile eliminare il file</string>
+    <string name="download_sticker_pack_title">Scaricare il pacchetto di sticker?</string>
+    <string name="download_sticker_pack_text">Un link vuole aggiungere un pacchetto di sticker. Verrà scaricato da stickers.cheogram.com.</string>
+    <string name="webview_other_route_open">C\'è già una pagina aperta attraverso l\'altra rete (Tor o I2P). Chiudila e riprova.</string>
+    <string name="shared_file_downloading">Download… %1$d%%</string>
+    <string name="shared_file_download_description">%1$s, %2$s. Scarica</string>
+    <string name="shared_file_open_description">%1$s, %2$s. Apri</string>
+    <string name="velo_contact_details_title">Dettagli</string>
+    <string name="velo_preview_voice">Vocale %1$s</string>
+    <string name="velo_attachments_failed">Alcuni allegati non sono stati aggiunti. Riprovi?</string>
+    <string name="velo_sticker_saved">Sticker salvato</string>
+    <string name="velo_folder_failed">Impossibile creare la cartella</string>
+    <string name="velo_qr_failed">Impossibile creare il codice QR</string>
+    <string name="velo_blocked_media_shown">I media bloccati verranno mostrati di nuovo</string>
+    <string name="velo_password_empty">La password non può essere vuota</string>
+    <string name="velo_sticker_download_started">Download degli sticker avviato</string>
+    <string name="velo_mute_failed">Impossibile silenziare</string>
+    <string name="velo_unmute_failed">Impossibile riattivare l\'audio</string>
+    <plurals name="velo_participants">
+        <item quantity="one">%d partecipante</item>
+        <item quantity="many">%d partecipanti</item>
+        <item quantity="other">%d partecipanti</item>
+    </plurals>
+    <string name="velo_pin_empty">Il PIN non può essere vuoto</string>
+    <string name="send_presence_updates">Mostra quando sono in linea</string>
+    <string name="receive_presence_updates">Vedi quando è in linea</string>
+    <string name="omemo2_fingerprint">Codice di sicurezza</string>
+    <string name="contact_uses_unverified_keys">Confronta questo codice con il tuo contatto per essere sicuro che nessuno si metta in mezzo. Il modo più semplice: scansiona il suo codice QR.</string>
+    <string name="media_browser">Foto e file</string>
+</resources>
